@@ -1,0 +1,1 @@
+{"threshold":5,"presets":{"Pothole":[35,1.2,false],"Hard braking":[65,0.9,false],"Severe crash":[72,8,true]},"routes":["NE","SW"],"accuracy":5}

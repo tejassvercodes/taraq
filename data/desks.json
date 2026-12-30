@@ -1,0 +1,59 @@
+[
+  {
+    "desk_id": "SIM-DESK-A",
+    "name": "Training Desk A (fictional)",
+    "fictional": true,
+    "latitude": 20.5,
+    "longitude": 85.9,
+    "emergency_capable": true,
+    "consented": true,
+    "available": true,
+    "coverage": [
+      "Manguli"
+    ]
+  },
+  {
+    "desk_id": "SIM-DESK-B",
+    "name": "Training Desk B (fictional)",
+    "fictional": true,
+    "latitude": 20.6,
+    "longitude": 86.0,
+    "emergency_capable": true,
+    "consented": true,
+    "available": true,
+    "coverage": []
+  },
+  {
+    "desk_id": "SIM-DESK-C",
+    "name": "Training Desk C, no emergency service (fictional)",
+    "fictional": true,
+    "latitude": 20.55,
+    "longitude": 85.93,
+    "emergency_capable": false,
+    "consented": true,
+    "available": true,
+    "coverage": []
+  },
+  {
+    "desk_id": "SIM-DESK-D",
+    "name": "Training Desk D, no consent (fictional)",
+    "fictional": true,
+    "latitude": 20.56,
+    "longitude": 85.94,
+    "emergency_capable": true,
+    "consented": false,
+    "available": true,
+    "coverage": []
+  },
+  {
+    "desk_id": "SIM-DESK-E",
+    "name": "Training Desk E, unavailable (fictional)",
+    "fictional": true,
+    "latitude": 20.57,
+    "longitude": 85.95,
+    "emergency_capable": true,
+    "consented": true,
+    "available": false,
+    "coverage": []
+  }
+]
