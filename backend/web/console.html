@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>TARAQ Operations</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/console/static/ui.css">
+  <script src="/console/static/console.js" defer></script>
+</head>
+<body>
+  <header class="bar"><strong>TARAQ</strong><span class="subtle">Operations</span><span class="badge">TRAINING DRILL</span></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">RESPONSE OPERATIONS</p><h1>Incident console</h1></div><p id="connection" role="status">Signed out</p></section>
+    <form id="login" class="panel login">
+      <label>Pairing code or role token <input id="token" type="password" required autocomplete="off" spellcheck="false"></label>
+      <button>Open console</button>
+    </form>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div id="workspace" class="layout" hidden>
+      <aside class="panel queue"><div class="split"><h2>Active incidents</h2><button id="logout" class="secondary">Sign out</button></div><nav id="queue" aria-label="Active incidents"></nav></aside>
+      <section class="details" aria-label="Incident details">
+        <div class="panel summary"><p class="eyebrow" id="reference">SELECT AN INCIDENT</p><h2 id="headline">No incident selected</h2><p id="updated" class="subtle"></p><dl id="facts" class="facts"></dl></div>
+        <div id="action-panel" class="panel" hidden><h2>Role actions</h2><div id="actions"></div></div>
+        <div id="map-panel" class="panel" hidden><h2>Location evidence</h2><p id="map-label" class="subtle"></p><canvas id="map" width="840" height="340" aria-label="Local road map with approximate position and eligible exercise desks"></canvas><p class="small subtle">Road data © OpenStreetMap contributors · reported position and fictional desks · no route guidance</p></div>
+        <div id="timeline-panel" class="panel" hidden><h2>Evidence timeline</h2><ol id="timeline"></ol></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
