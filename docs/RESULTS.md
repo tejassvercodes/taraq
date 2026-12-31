@@ -1,8 +1,8 @@
-# TARAQ 4.0 results · TRAINING DRILL
+# Test results · TRAINING DRILL
 
-## After the submission · 31 December 2026
+## Current version · 31 December 2026
 
-These are automated tests of the current code. It has not been run on an emulator or in a live drill. Everything below this section describes the version submitted on 20 December 2026.
+These are automated tests of the current code. It has not been run on an emulator or in a live drill. Everything below this section describes an earlier version from 20 December 2026.
 
 | Test | Result |
 |---|---|
@@ -25,7 +25,7 @@ Counted from the local live database. Crash signals were simulated and the dispa
 | Sarvam drill calls | Failed | 4 |
 | Fast2SMS texts | Accepted by the provider | 12 |
 
-Two further call requests were setup diagnostics, one rejected and one submitted, and are not counted as drills. Three later cases were stopped by the local call limit. Accepted texts are not confirmed deliveries. One text is shown arriving in the demo video.
+Two further call requests were setup diagnostics, one rejected and one submitted, and are not counted as drills. Three later cases were stopped by the local call limit. Accepted texts are not confirmed deliveries.
 
 In the recorded drill the spoken answer was stored as a report and the assignment stayed unconfirmed. Two live cases had a unit confirmed on the dispatcher page. Cancelling an assigned unit has been tested in simulation, not in a live drill.
 

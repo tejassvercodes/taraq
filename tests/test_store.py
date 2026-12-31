@@ -14,7 +14,7 @@ def test_the_queue_uses_an_index(tmp_path):
     assert drill.rows("SELECT activation_state FROM cases") == [("active",)]
 
 
-def test_a_database_from_the_submitted_version_is_upgraded(tmp_path):
+def test_a_database_from_an_older_version_is_upgraded(tmp_path):
     drill = Drill(tmp_path, trigger="manual_sos")
     drill.store.close()
     with sqlite3.connect(drill.path) as db:

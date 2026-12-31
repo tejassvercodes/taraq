@@ -1,4 +1,4 @@
-# Stage 3: location reconstruction and desk selection
+# Location reconstruction and desk selection
 
 Training only. Desks are fictional and no call is placed.
 
@@ -34,7 +34,3 @@ See [location-evaluation.md](location-evaluation.md). Regenerate with `gradlew :
 ## Map data
 
 Roads and places (c) OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Extracted on 19 December 2026 with `tools/build_map.py`.
-
-## Left for later stages
-
-Telephone numbers and the call itself belong to Stage 4. The operator map belongs with the Stage 5 dashboard.

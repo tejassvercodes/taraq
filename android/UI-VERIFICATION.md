@@ -29,4 +29,3 @@ Emulator verification only; no physical vehicle, driver-distraction certificatio
 ## Update after the redesign
 Guardian.kt has since changed, so the unchanged-hash statement and APK hash above describe the earlier build. Two faults were found on the emulator and fixed: a case closed while the vehicle was offline left the app stuck on a pending decision, and loading a voice prompt could freeze the main thread. Audio now loads on a background lane. Cancellation, Help Now, assignment display, timeout, restart recovery, late safety report, closure while offline, offline SOS delivery and prompt stop were rechecked on the API 35 emulator with no freezes or crashes recorded.
 
-Current APK SHA256 (Stage 3 build): F04010E7FA20678B104820FC0C255460FA5E21232007FEE13D2ED897C2F03268

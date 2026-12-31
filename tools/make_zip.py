@@ -1,4 +1,4 @@
-"""Builds the submission ZIP. Refuses to write it if any private value from .env or .local is inside.
+"""Builds a ZIP to share. Refuses to write it if any private value from .env or .local is inside.
 
 python tools/make_zip.py OUTPUT.zip
 """

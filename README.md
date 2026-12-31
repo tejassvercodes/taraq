@@ -1,69 +1,99 @@
-# TARAQ 4.0 · Tesseract · TRAINING DRILL
+# TARAQ
 
-## 1. Theme and problem
-Track 3, Emergency Care that Saves Crash Victims. After an incident on NH-16 near Manguli a driver might mistake a promise for a unit assignment or miss a cancellation. A coordinator needs to know when to check again.
+**TARAQ takes back a promise of help when it stops being true.**
 
-## 2. Solution overview
-Native Android Automotive OS app plus a local incident service, vehicle simulator, dispatcher role-play and coordinator console. No real emergency service is integrated. No medical assessment or actual dispatch.
+After a crash, someone may say "an ambulance is coming". TARAQ is an in-car app and response desk that keep that promise separate from a confirmed unit. If the unit is cancelled, or nobody confirms it again in time, the driver is told.
 
-## 3. How it works
-Enter applies a simulator sample. AAOS classifies the signal and reports the result. I’m Safe cancels, Help Now activates immediately and a 35-second timeout activates automatically. SOS bypasses the timer. The car reconstructs the approach. Voice and contact workers operate independently. Only the dispatcher page can confirm a unit. A cancellation invalidates prior speech. If the unit is not reconfirmed in time, the car and the desks say so and stop treating it as help on the way. A coordinator accepts an incident with a name, and an overdue incident shows who must act. Close it on the console, then return to standby.
+> **Training only.** Every crash signal, ambulance and hospital desk is simulated. TARAQ is not connected to any emergency service. In a real emergency call your local emergency number (112 in India).
 
-## 4. Setup and run
-Windows, Python 3.10, JDK 21, Android SDK 35, platform tools and an already booted Android Automotive virtual device with an active driver. A clean archive does not include an emulator image. Use a fresh virtual environment in PowerShell.
+![The crash simulator](docs/images/simulator.png)
+
+## What it does
+
+- **Asks first.** After a possible crash the car asks "Are you okay?" and counts down 35 seconds. The driver can press I'm Safe or Help Now. With no answer the alert starts. SOS skips the wait.
+- **Works out the direction of travel.** On a divided highway the side of the road matters. The car compares its last 30 seconds of GPS with a map, and says "unknown" when it isn't sure.
+- **Keeps words and facts apart.** What a call taker says is stored as a report. Only the dispatcher page can confirm a unit.
+- **Lets confirmations expire.** A unit that isn't confirmed again in time is shown and spoken as not confirmed.
+- **Makes someone responsible.** A coordinator accepts each incident by name. If something is late, the desks show who must act, with a sound.
+- **Survives a lost connection.** Alerts wait in the car and are sent once, with their original time.
+
+![The coordinator console with an overdue incident](docs/images/console.png)
+
+## How it is built
+
+| Part | Folder | Made with |
+|---|---|---|
+| Car app | `android/` | Kotlin, Jetpack Compose, Room, Android Automotive OS |
+| Server | `backend/` | Python, FastAPI, SQLite, WebSockets |
+| Simulator, dispatcher and coordinator pages | `backend/web/` | JavaScript, Three.js |
+| Roads, desks and prompts | `data/` | OpenStreetMap extract, fictional desks |
+| Tests | `tests/`, `e2e/`, `android/app/src/test/` | pytest, Playwright, JUnit |
+
+The server listens only on this computer (127.0.0.1). Phone calls (Sarvam) and texts (Fast2SMS) are optional and off by default.
+
+## Run it
+
+You need Windows and Python 3.10. In PowerShell:
 
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install -r requirements.txt
-    .\Start-Taraq.ps1 simulate -Serial emulator-5576
+    python run.py --simulate
 
-Replace the serial with your emulator from adb devices. Set ANDROID_HOME if needed. To rebuild after edits, run .\gradlew.bat :app:assembleDrill inside android first. For backend only use python run.py --simulate instead of the launcher. The server binds to 127.0.0.1 on port 8040. Open /simulator, /dispatcher and /console. In a second shell run each command privately and paste the short code into the matching tab.
+Open these pages on the same computer:
+
+- http://127.0.0.1:8040/simulator
+- http://127.0.0.1:8040/dispatcher
+- http://127.0.0.1:8040/console
+
+Each page asks for a short code. Get one in a second PowerShell window:
 
     .\Pair-Taraq.ps1 simulator
     .\Pair-Taraq.ps1 dispatcher
     .\Pair-Taraq.ps1 console
 
-Optional USB dispatcher phone: pass -Phone with its adb serial to the launcher. Open http://127.0.0.1:8040/dispatcher there and use .\Pair-Taraq.ps1 dispatcher -Phone. Close with Ctrl+C. Use python preflight.py to check readiness without sending. Default simulation ignores .env. Do not use --live or standalone send utilities without separate approval, consent and verified training disclosure. Never contact hospitals or emergency lines.
+### With the car app
 
-## 5. Data and components
-Kotlin, Compose, Room, FastAPI, SQLite, WebSockets, browser pages and local synthetic signals. See data/, tools/build_map.py and docs/location-evaluation.md. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The 3D simulator view uses [Three.js](https://threejs.org) r160, MIT licence, included in backend/web/vendor. No custom model weights. Optional Sarvam and Fast2SMS access is external. See .env.example and docs/SARVAM-AGENT.md and docs/FAST2SMS.md.
+You also need JDK 21, Android SDK 35 and a running Android Automotive emulator. Build the app once, then start everything together. Replace the serial with yours from `adb devices`.
 
-## 6. Results and where it fails
-This repository has changed since the version submitted on 20 December 2026. The live drills, the video and the emulator runs used the submitted version. The later changes were tested automatically, not on an emulator or in a live drill.
+    cd android
+    .\gradlew.bat :app:assembleDrill
+    cd ..
+    .\Start-Taraq.ps1 simulate -Serial emulator-5576
+
+More detail is in [android/README.md](android/README.md). `python preflight.py` checks that the computer is ready and sends nothing.
+
+### Real calls and texts
+
+Leave these off unless everyone who could be contacted has agreed. Never use an emergency or hospital number. See [the voice agent](docs/SARVAM-AGENT.md) and [texts](docs/FAST2SMS.md).
+
+## Tests
 
     python -m pip install -r requirements-dev.txt
     python -m pytest -q -n 4
     npm test
 
-Inside android run `.\gradlew.bat :app:testDebugUnitTest`. For the browser tests run `npm ci`, `npx playwright install chromium` and `npm test` inside e2e. Full detail is in docs/RESULTS.md.
+Car tests: `.\gradlew.bat :app:testDebugUnitTest` inside `android`. Browser tests: `npm ci`, `npx playwright install chromium` and `npm test` inside `e2e`.
 
 | Test | Result |
 |---|---|
-| Server tests, with providers mocked | 303 passed |
-| Car tests, without an emulator | 43 passed |
-| Web page tests | 12 passed, and 15 in a real browser |
+| Server, with calls and texts mocked | 303 passed |
+| Car, without an emulator | 43 passed |
+| Web pages | 12 passed, and 15 in a real browser |
 | Safety limits removed on purpose | 18 of 18 noticed by the tests |
-| Simulated drives on real NH-16 map data, 800 held-out traces | 734 directions correct, 0 wrong, 66 withheld |
-| Nearest-side rule on the same traces | 134 wrong |
-| Heading rule on the same traces | 0 wrong, but wrong on all 300 traces off the highway, where TARAQ named no highway direction |
-| Live drill calls through Sarvam, 19 and 20 December 2026 | 4 completed, 4 failed |
-| Live drill texts through Fast2SMS | 12 accepted by the provider. Acceptance is not delivery. |
+| Direction of travel, 800 simulated drives on NH-16 | 734 right, 0 wrong, 66 "unknown" |
 
-Where it fails. Four of eight live drill calls failed, mostly during setup. Without a usable location the call is blocked until a coordinator chooses a desk. Without GPS movement the direction is unknown. A road missing from the map can be mistaken for NH-16. The map covers only the area around Manguli. Offline alerts wait until a connection returns. Texts can be held by the provider. There is no road test, night or rain trial, or evidence of reduced injury or response time.
+More results are in [docs/RESULTS.md](docs/RESULTS.md) and [docs/location-evaluation.md](docs/location-evaluation.md).
 
-Simulated: crash signals, GPS route and hospital desks. Role-played: ambulance dispatcher. No real emergency service was contacted.
+## Limits
 
-## 7. Demo and pitch links
-- Demo video (1 minute 58 seconds): https://drive.google.com/file/d/1nJ5z5KF8aUb7fFXscdb5kZ9Ec--RDxlC/view?usp=sharing
-- Pitch deck (PDF): https://drive.google.com/file/d/1tn8u4KBxjCHAoCkZBipDKxufcOClvm4e/view?usp=sharing
+- The current version has been tested automatically, not on an emulator or in a live drill. An earlier version was. Four of its eight live drill calls failed.
+- It has never been tested on a real road, and there is no evidence that it shortens response times or reduces injuries.
+- The map covers only the area around Manguli, near Cuttack in Odisha.
+- On NH-16 itself, a simple rule using only the car's heading was right on all 800 drives. TARAQ's method helps off the highway, where that rule names the wrong road.
+- Without a usable location the call is blocked until a coordinator chooses a desk.
+- The car app and its spoken prompts are in English only.
 
-In the video the dispatcher's spoken answer is shown as "reported by phone". It is not a verified assignment. The cancellation correction is implemented and tested but is not shown in the video.
+## Credits
 
-## 8. Team
-Team Tesseract. All members are second-year BE CSE students at Chennai Institute of Technology.
-
-| Member | Role |
-|---|---|
-| Tejassver Rishi (Team Lead) | Backend and safety |
-| Shri Adhithya | Product and automotive |
-| Pooja | AI and voice |
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. 3D view uses [Three.js](https://threejs.org) r160, MIT licence, included in `backend/web/vendor`.

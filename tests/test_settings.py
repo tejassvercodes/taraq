@@ -61,7 +61,7 @@ def test_the_default_server_runs_the_mode_that_ships(client, read):
     assert health["mode"] == "training" and not health["live_calls"] and not health["live_sms"]
 
 
-def test_tokens_made_by_the_submitted_version_still_work(tmp_path, monkeypatch):
+def test_tokens_made_by_an_older_version_still_work(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ROOT", tmp_path)
     old = {role: "old-" + role for role in (*ROLES, "gateway")}
     (tmp_path / "tokens.json").write_text(json.dumps(old), encoding="utf8")

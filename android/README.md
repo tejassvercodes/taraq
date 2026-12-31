@@ -21,7 +21,7 @@ The installer targets a virtual automotive device, installs the drill build, rev
 
 ## Exercise
 
-- In Settings, configure an optional fictional contact and offline speech preferences. The app stores one alias and optional number locally. It has no messaging permissions. Allow location for synthetic emulator fixes if desired. An incident includes a fix only if it has accuracy and is at most 60 seconds old. With separate permission in Settings, a summary of the last 30 seconds of travel is added. See ../docs/STAGE3.md.
+- In Settings, configure an optional fictional contact and offline speech preferences. The app stores one alias and optional number locally. It has no messaging permissions. Allow location for synthetic emulator fixes if desired. An incident includes a fix only if it has accuracy and is at most 60 seconds old. With separate permission in Settings, a summary of the last 30 seconds of travel is added. See ../docs/location-and-desks.md.
 - Simulate crash opens the 35-second instrument. Tap I’m Safe before expiry for cancellation or Help Now for immediate activation. Manual SOS bypasses the timer. Confirmed cancellation returns to standby. A late safety report holds pending work for coordinator review.
 - Active drills stay visible until a coordinator closes the training case. From this directory use the helper below, replacing CASE_ID with the full identifier from list.
 
