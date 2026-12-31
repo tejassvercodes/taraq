@@ -1,0 +1,46 @@
+[project]
+name = "taraq"
+version = "4.1.0"
+description = "Turns a crash alert into one accountable ambulance request. Training drill only."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["android", "backend/web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C901", "UP", "S", "RET", "SIM", "PTH"]
+ignore = [
+  "S603",   # Subprocesses here start adb and PowerShell with fixed arguments, never through a shell.
+  "SIM117", # Nested with blocks read better than one long line.
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+files = ["backend"]
+python_version = "3.10"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[tool.coverage.run]
+source = ["backend"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true

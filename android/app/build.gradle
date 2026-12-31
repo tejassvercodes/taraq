@@ -21,6 +21,16 @@ android {
     }
     kotlinOptions { jvmTarget = '17' }
     buildFeatures { compose true }
+    buildTypes {
+        // What the launchers install: small, but still debuggable so a virtual car can be paired.
+        drill {
+            initWith debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            matchingFallbacks = ['debug']
+        }
+    }
 }
 dependencies {
     implementation 'androidx.activity:activity-compose:1.10.1'
@@ -33,4 +43,6 @@ dependencies {
     kapt 'androidx.room:room-compiler:2.6.1'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3'
 }

@@ -1,176 +1,157 @@
-"""Operator-only checks for the Stage 4 providers."""
+"""Checks one provider by hand. Nothing is sent without --send."""
 
 import argparse
 import os
-import re
 import subprocess
 import sys
+from collections.abc import Mapping
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from xml.etree import ElementTree
 from urllib.parse import quote
+from uuid import uuid4
+from xml.etree import ElementTree
 
 import httpx
-
+from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from backend.communications import phone, sarvam_request, setting
+from backend.allowance import available
+from backend.communications import SARVAM, phone, sarvam_request, submit_call
+from backend.config import ROOT
+from backend.fast2sms import submit
+from backend.settings import Settings
+from backend.store import Store
+from tools.car import Car, is_on, text
+
+APPROVE = "SEND ONE"
+APPROVE_CALL = "CALL ONE"
+DRILL = "TARAQ TRAINING DRILL, not a real emergency. SMS connection check. No action needed. Ref "
 
 
-def saved_contact(serial,require_sms=False):
-    if not re.fullmatch(r"emulator-[0-9]+", serial):
-        raise ValueError("Select a local Android emulator.")
-    sdk = os.environ.get("ANDROID_HOME") or Path.home() / "AppData/Local/Android/Sdk"
-    adb = Path(sdk) / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb")
-
-    def shell(*args):
-        result = subprocess.run(
-            [str(adb), "-s", serial, "shell", *args], capture_output=True,
-            text=True, encoding="utf-8", timeout=10, check=True,
-        )
-        return result.stdout.strip()
-
+def saved_contact(serial: str, needs_consent: bool = False) -> str:
+    """The number saved in the car, so a test can only reach the person who agreed."""
     try:
-        user = shell("am", "get-current-user")
-        if not user.isdecimal():
-            raise ValueError("Could not identify the active Android user.")
-        prefs = ElementTree.fromstring(shell(
-            "run-as", "dev.taraq.guardian", "--user", user,
-            "cat", "shared_prefs/settings.xml",
-        ))
+        saved = Car(serial).settings()
     except (OSError, subprocess.SubprocessError, ElementTree.ParseError):
         raise ValueError("Could not read the saved contact from the debug emulator.") from None
-    if not prefs.findtext("./string[@name='contact']", "").strip():
+    if not text(saved, "contact"):
         raise ValueError("Save a contact in TARAQ Settings first.")
-    if require_sms and prefs.find("./boolean[@name='sms'][@value='true']") is None:
+    if needs_consent and not is_on(saved, "sms"):
         raise ValueError("Contact has not consented to drill SMS.")
-    return phone(prefs.findtext("./string[@name='number']", "").strip())
+    return phone(text(saved, "number"))
 
 
-def request_for(channel, recipient):
-    if channel == "call":
-        return sarvam_request(recipient)
-
-    sid = setting("TWILIO_ACCOUNT_SID")
-    if not re.fullmatch(r"AC[0-9a-fA-F]{32}", sid):
-        raise ValueError("Invalid TWILIO_ACCOUNT_SID.")
-    return (
-        f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json",
-        {
-            "auth": (setting("TWILIO_API_KEY"), setting("TWILIO_API_SECRET")),
-            "data": {
-                "From": phone(setting("TWILIO_FROM_NUMBER")),
-                "To": recipient,
-                "Body": "TARAQ connectivity test. No emergency. No action needed.",
-            },
-        },
-        "sid",
-    )
-
-
-def check_fast(args):
-    from dotenv import load_dotenv
-    from backend.config import ROOT
-    from backend.settings import Settings
-    from backend.fast2sms import submit
-    from backend.store import Store
-    from backend.delivery import available
-    from uuid import uuid4
-    load_dotenv(ROOT.parent/".env",override=True,interpolate=False)
-    env=dict(os.environ,LIVE_CALLS="false")
-    if env.get("SMS_PROVIDER","").strip().strip(chr(34)+chr(39)).strip().lower()!="fast2sms":
-        raise ValueError("Set SMS_PROVIDER to fast2sms. No request made.")
-    cfg=Settings(env)
-    if not args.send:
-        print("Fast2SMS settings checked locally. LIVE_SMS is "+("on" if cfg.sms else "off")+". No request made.")
-        return
-    if not cfg.sms:raise ValueError("LIVE_SMS is off")
-    if not args.emulator:raise ValueError("Select the car with --emulator")
-    target=saved_contact(args.emulator,True)
-    if target not in cfg.sms_numbers.values():raise ValueError("Contact not on SMS_APPROVED_RECIPIENTS")
-    if input("One billable TRAINING DRILL SMS to **"+target[-2:]+". Type SEND ONE to approve: ")!="SEND ONE":
-        print("Cancelled.")
-        return
-    if saved_contact(args.emulator,True)!=target:raise ValueError("Contact changed")
+def reserve(settings: Settings, channel: str) -> tuple[Store, str]:
+    """Counted in the same allowance as the server, before anything is sent."""
     ROOT.mkdir(exist_ok=True)
-    store=Store(ROOT/"exercise.sqlite")
-    job=uuid4().hex
+    store, job = Store(ROOT / "exercise.sqlite"), uuid4().hex
+    status = "sending" if channel == "SMS" else "result_unknown"
     with store.transaction(True) as db:
-        if not available(db,cfg,"SMS","tool-"+job):raise ValueError("SMS limit reached")
-        db.execute("INSERT INTO jobs VALUES(?,?,'SMS',0,?,'sending',1)",(job,"tool-"+job,store.clock()))
-    status,reason=submit(cfg,target,"TARAQ TRAINING DRILL, not a real emergency. SMS connection check. No action needed. Ref "+job[:8])
+        if not available(db, settings, channel, "tool-" + job):
+            raise ValueError(channel + " limit reached")
+        row = (job, "tool-" + job, channel, store.clock(), status)
+        db.execute("INSERT INTO jobs VALUES(?,?,?,0,?,?,1)", row)
+    return store, job
+
+
+def finish(store: Store, job: str, status: str) -> None:
     with store.transaction(True) as db:
-        db.execute("UPDATE jobs SET status=? WHERE id=?",(status,job))
-    print(status,reason)
-    if status not in ("submitted","awaiting_approval"):raise SystemExit(1)
+        db.execute("UPDATE jobs SET status=? WHERE id=?", (status, job))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("channel", choices=["call", "sms", "fast2sms"])
-    parser.add_argument("--emulator", help="Use the saved TARAQ contact from this debug emulator")
-    parser.add_argument("--send", action="store_true", help="Make one real provider request")
-    parser.add_argument("--check-auth", action="store_true", help="Check Sarvam access without dialing")
-    args = parser.parse_args()
-    if args.channel=="sms" and args.send: parser.error("Use fast2sms with approval for live SMS")
-    if args.channel=="fast2sms":
-        if args.check_auth: parser.error("No online authentication check for Fast2SMS")
-        try:
-            return check_fast(args)
-        except ValueError as exc:
-            parser.exit(2, f"Configuration error: {exc}\n")
-    if args.check_auth and (args.channel != "call" or args.send):
-        parser.error("--check-auth requires call and cannot be combined with --send")
+def send_text(settings: Settings, emulator: str) -> bool:
+    """One billable text to the approved contact, counted in the allowance before it is sent."""
+    target = saved_contact(emulator, needs_consent=True)
+    if target not in settings.sms_numbers.values():
+        raise ValueError("Contact not on SMS_APPROVED_RECIPIENTS")
+    if input(f"One billable TRAINING DRILL SMS to **{target[-2:]}. Type {APPROVE} to approve: ") != APPROVE:
+        print("Cancelled.")
+        return True
+    if saved_contact(emulator, needs_consent=True) != target:
+        raise ValueError("Contact changed")
+    store, job = reserve(settings, "SMS")
+    status, reason = submit(settings, target, DRILL + job[:8])
+    finish(store, job, status)
+    print(status, reason)
+    return status in ("submitted", "awaiting_approval")
 
-    if args.check_auth:
-        try:
-            org, workspace, agent = (
-                quote(setting(name), safe="")
-                for name in ("SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_AGENT_ID")
-            )
-            key = setting("SARVAM_API_KEY")
-            now = datetime.now(timezone.utc).replace(microsecond=0)
-            with httpx.Client(timeout=15, trust_env=False) as client:
-                response = client.get(
-                    f"https://apps.sarvam.ai/api/analytics/v1/{org}/{workspace}/{agent}/interactions",
-                    headers={"X-API-Key": key},
-                    params={"limit": 1, "start_datetime": (now-timedelta(hours=1)).isoformat(),
-                            "end_datetime": now.isoformat()},
-                )
-        except ValueError as exc:
-            parser.exit(2, f"Configuration error: {exc}\n")
-        except httpx.RequestError:
-            parser.exit(1, "Could not reach Sarvam for the access check.\n")
-        if not response.is_success:
-            parser.exit(1, f"Sarvam access check returned HTTP {response.status_code}. No call requested.\n")
-        print("Sarvam accepted the key for this agent's analytics. No call requested.")
-        return
-    try:
-        recipient = phone(setting("TARAQ_CALL_TEST_TO" if args.channel == "call" else "TARAQ_SMS_TEST_TO"))
-        if args.emulator and saved_contact(args.emulator) != recipient:
-            raise ValueError("The saved contact must match the configured test recipient.")
-        url, options, id_key = request_for(args.channel, recipient)
-    except ValueError as exc:
-        parser.exit(2, f"Configuration error: {exc}\n")
 
+def fast2sms(args: argparse.Namespace) -> bool:
+    load_dotenv(ROOT.parent / ".env", override=True, interpolate=False)
+    settings = Settings({**os.environ, "LIVE_CALLS": "false"})
+    if settings.provider != "fast2sms":
+        raise ValueError("Set SMS_PROVIDER to fast2sms. No request made.")
     if not args.send:
-        print("Configuration checked locally. Use --send for one live test to the configured recipient.")
-        return
+        print("Fast2SMS settings checked locally. LIVE_SMS is", "on." if settings.sms else "off.")
+        print("No request made.")
+        return True
+    if not settings.sms:
+        raise ValueError("LIVE_SMS is off")
+    if not args.emulator:
+        raise ValueError("Select the car with --emulator")
+    return send_text(settings, args.emulator)
 
+
+def check_access(env: Mapping[str, str]) -> bool:
+    """Ask Sarvam for an empty hour of call records. This cannot place a call."""
+    scope = "/".join(
+        quote(env[name], safe="") for name in ("SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_AGENT_ID")
+    )
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    params = {"start_datetime": (now - timedelta(hours=1)).isoformat(), "end_datetime": now.isoformat()}
+    with httpx.Client(timeout=15, trust_env=False) as client:
+        response = client.get(
+            f"{SARVAM}/analytics/v1/{scope}/interactions",
+            headers={"X-API-Key": env["SARVAM_API_KEY"]},
+            params={**params, "limit": "1"},
+        )
+    print(f"Sarvam answered HTTP {response.status_code}. No call requested.")
+    return response.is_success
+
+
+def call(args: argparse.Namespace) -> bool:
+    env = {name: value.strip() for name, value in os.environ.items() if value.strip()}
+    if args.check_auth:
+        return check_access(env)
+    recipient = phone(env["TARAQ_CALL_TEST_TO"])
+    if args.emulator and saved_contact(args.emulator) != recipient:
+        raise ValueError("The saved contact must match the configured test recipient.")
+    request = sarvam_request(env, recipient)
+    if not args.send:
+        print("Configuration checked locally. No request made.")
+        return True
+    if (
+        input(f"One billable TRAINING DRILL call to **{recipient[-2:]}. Type {APPROVE_CALL}: ")
+        != APPROVE_CALL
+    ):
+        print("Cancelled.")
+        return True
+    limits = {name: env[name] for name in ("CALL_TOTAL", "CALL_PER_CASE") if name in env}
+    store, job = reserve(Settings(limits), "CALL")
+    result, _ = submit_call(request, print)
+    finish(store, job, {"submitted": "accepted", "rejected": "failed"}.get(result, "result_unknown"))
+    print("Sarvam:", result, "- check its console before running another test.")
+    return result == "submitted"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("channel", choices=["call", "fast2sms"])
+    parser.add_argument("--emulator", help="use the contact saved in this debug emulator")
+    parser.add_argument("--send", action="store_true", help="make one real provider request")
+    parser.add_argument("--check-auth", action="store_true", help="check Sarvam access without a call")
+    args = parser.parse_args()
+    if args.check_auth and (args.channel != "call" or args.send):
+        parser.error("--check-auth works only with call, and not together with --send")
     try:
-        with httpx.Client(timeout=15, trust_env=False) as client:
-            response = client.post(url, **options)
+        ok = call(args) if args.channel == "call" else fast2sms(args)
+    except KeyError as error:
+        parser.exit(2, f"Configuration error: missing {error.args[0]}\n")
+    except ValueError as error:
+        parser.exit(2, f"Configuration error: {error}\n")
     except httpx.RequestError:
-        parser.exit(1, "Provider result unknown. Check its console before running another test.\n")
-    if not response.is_success:
-        parser.exit(1, f"Provider returned HTTP {response.status_code}. Check its console for details.\n")
-    try:
-        accepted = isinstance(response.json().get(id_key), str) and bool(response.json()[id_key])
-    except (ValueError, AttributeError):
-        accepted = False
-    if not accepted:
-        parser.exit(1, "Provider returned no request ID. Check its console before retrying.\n")
-    print("Provider accepted the request. Check the console or recipient device for the outcome.")
+        parser.exit(1, "Could not reach the provider.\n")
+    raise SystemExit(0 if ok else 1)
 
 
 if __name__ == "__main__":

@@ -1,33 +1,59 @@
-# Location reconstruction evaluation
+# How well TARAQ works out the direction of travel
 
-Synthetic GPS traces over real OpenStreetMap roads near Manguli. Development and held-out traces use different 500 m stretches and seeds. These are simulations, not road tests.
+Made-up GPS traces over real OpenStreetMap roads near Manguli. These are simulations, not road tests. The limits were chosen on the development routes. The held-out routes use other stretches of road and other random numbers. `LocationEvaluationTest.kt` makes these tables and fails if a held-out direction is wrong or fewer than 720 of the 800 ordinary drives are right.
 
-## Development
+Two simple rules are shown for comparison. Both always answer with a side of NH-16 and never say "unknown".
 
-| Condition | Traces | Direction correct | Wrong | Withheld | Road wrong | Carriageway correct | Wrong | Withheld | Nearest-carriageway baseline wrong |
+- **Nearest side:** the side of NH-16 closest to the last position.
+- **Heading:** the side of NH-16 whose legal direction fits the car's heading best.
+
+## Held-out: ordinary drives on NH-16
+
+| Route | Traces | TARAQ right | TARAQ wrong | TARAQ says unknown | Nearest-side rule wrong | Heading rule wrong | Road wrong | Carriageway right | Carriageway wrong |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| NH-16, 5 m accuracy, 80 km/h | 200 | 195 | 0 | 5 | 0 | 164 | 0 | 36 | 3 |
-| NH-16, 12 m accuracy, 80 km/h | 200 | 177 | 0 | 23 | 0 | 19 | 0 | 181 | 37 |
-| NH-16, 25 m accuracy, 80 km/h | 200 | 153 | 0 | 47 | 0 | 0 | 0 | 200 | 67 |
-| NH-16, 8 m accuracy, 25 km/h | 200 | 187 | 0 | 13 | 0 | 84 | 0 | 116 | 19 |
+| NH-16, 5 m accuracy, 80 km/h | 200 | 200 | 0 | 0 | 5 | 0 | 0 | 172 | 0 |
+| NH-16, 12 m accuracy, 80 km/h | 200 | 183 | 0 | 17 | 38 | 0 | 1 | 28 | 0 |
+| NH-16, 25 m accuracy, 80 km/h | 200 | 160 | 0 | 40 | 76 | 0 | 0 | 0 | 0 |
+| NH-16, 8 m accuracy, 25 km/h | 200 | 191 | 0 | 9 | 15 | 0 | 1 | 72 | 0 |
 
-Parallel, link and crossing roads within 120 m of NH-16: 17 traces, 0 wrongly called NH-16, 17 withheld.
+## Held-out: routes chosen to be hard
 
-## Held-out
-
-| Condition | Traces | Direction correct | Wrong | Withheld | Road wrong | Carriageway correct | Wrong | Withheld | Nearest-carriageway baseline wrong |
+| Route | Traces | TARAQ right | TARAQ wrong | TARAQ says unknown | Nearest-side rule wrong | Heading rule wrong | Road wrong | Carriageway right | Carriageway wrong |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| NH-16, 5 m accuracy, 80 km/h | 200 | 200 | 0 | 0 | 0 | 172 | 0 | 28 | 5 |
-| NH-16, 12 m accuracy, 80 km/h | 200 | 183 | 0 | 17 | 1 | 28 | 0 | 172 | 38 |
-| NH-16, 25 m accuracy, 80 km/h | 200 | 160 | 0 | 40 | 0 | 0 | 0 | 200 | 76 |
-| NH-16, 8 m accuracy, 25 km/h | 200 | 191 | 0 | 9 | 1 | 72 | 0 | 128 | 15 |
+| Unmapped service road 35 m beside NH-16 | 100 | 0 | 0 | 100 | 100 | 100 | 0 | 0 | 0 |
+| Mapped roads ending within 120 m of NH-16 | 100 | 0 | 0 | 100 | 100 | 100 | 0 | 0 | 0 |
+| Roads crossing or meeting NH-16 | 100 | 0 | 0 | 100 | 100 | 100 | 0 | 0 | 0 |
+| U-turn within the last 30 s | 100 | 97 | 0 | 3 | 8 | 0 | 0 | 42 | 0 |
+| Driving the wrong way | 100 | 45 | 0 | 55 | 90 | 0 | 0 | 0 | 0 |
+| GPS drifted 30 m, reported as 8 m | 100 | 0 | 0 | 100 | 44 | 0 | 0 | 0 | 0 |
 
-Parallel, link and crossing roads within 120 m of NH-16: 17 traces, 0 wrongly called NH-16, 17 withheld.
+## What this shows
 
-## Reading this table
+- **On NH-16 the heading rule is better than TARAQ.** It was right on all 800 ordinary drives. TARAQ was right on 734 and said "unknown" on 66.
+- **Off NH-16 the heading rule cannot be right,** because it always names the highway. TARAQ named no highway direction on any of the 300 traces on service, nearby and crossing roads.
+- That is the reason for the extra work: a dispatcher should not be told "NH-16 towards Cuttack" about a crash on a village road.
+- On the 100 wrong-way drives TARAQ gave the car's real direction 45 times and said "unknown" 55 times. It never named a wrong side.
+- When GPS drifted 30 m but claimed 8 m accuracy, TARAQ always said "unknown".
+- "Unknown" includes traces where only a compass heading is given.
+- No wrong answers in 100 traces of one kind still allows a true error rate of up to about 3% for that kind.
+- Real drives are still needed. [How to record one](../android/app/src/test/resources/drives/README.md).
 
-- Withheld direction means no destination was stated. Some of those traces still carry a compass heading.
-- Wrong counts only stated destinations or carriageways that contradict the generated route.
-- The baseline picks whichever carriageway is nearest to the last fix and never abstains.
-- Traces always follow the legal direction of travel. Wrong-way driving is not tested.
-- With only 17 parallel-road traces, zero errors still allows a true error rate of roughly 18%.
+## Development: ordinary drives on NH-16
+
+| Route | Traces | TARAQ right | TARAQ wrong | TARAQ says unknown | Nearest-side rule wrong | Heading rule wrong | Road wrong | Carriageway right | Carriageway wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| NH-16, 5 m accuracy, 80 km/h | 200 | 195 | 0 | 5 | 3 | 0 | 0 | 164 | 0 |
+| NH-16, 12 m accuracy, 80 km/h | 200 | 177 | 0 | 23 | 37 | 0 | 0 | 19 | 0 |
+| NH-16, 25 m accuracy, 80 km/h | 200 | 153 | 0 | 47 | 67 | 0 | 0 | 0 | 0 |
+| NH-16, 8 m accuracy, 25 km/h | 200 | 187 | 0 | 13 | 19 | 0 | 0 | 84 | 0 |
+
+## Development: routes chosen to be hard
+
+| Route | Traces | TARAQ right | TARAQ wrong | TARAQ says unknown | Nearest-side rule wrong | Heading rule wrong | Road wrong | Carriageway right | Carriageway wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Unmapped service road 35 m beside NH-16 | 100 | 0 | 0 | 100 | 100 | 100 | 0 | 0 | 0 |
+| Mapped roads ending within 120 m of NH-16 | 100 | 0 | 0 | 100 | 100 | 100 | 0 | 0 | 0 |
+| Roads crossing or meeting NH-16 | 100 | 0 | 0 | 100 | 100 | 100 | 0 | 0 | 0 |
+| U-turn within the last 30 s | 100 | 94 | 0 | 6 | 9 | 0 | 0 | 36 | 0 |
+| Driving the wrong way | 100 | 46 | 0 | 54 | 90 | 0 | 0 | 0 | 0 |
+| GPS drifted 30 m, reported as 8 m | 100 | 0 | 0 | 100 | 53 | 0 | 1 | 0 | 0 |

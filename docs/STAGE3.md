@@ -20,7 +20,7 @@ A read-back that contradicts the recorded road or direction marks the location a
 
 ## Evaluation
 
-See [location-evaluation.md](location-evaluation.md). Regenerate with `gradlew :app:testDebugUnitTest` in android; the report is written to android/app/build. Server rules are covered by tests/test_stage3.py.
+See [location-evaluation.md](location-evaluation.md). Regenerate with `gradlew :app:testDebugUnitTest` in android; the report is written to android/app/build. Server rules are covered by tests/test_location.py.
 
 ## Limits
 

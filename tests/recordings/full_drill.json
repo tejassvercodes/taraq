@@ -1,0 +1,2562 @@
+{
+ "near": [
+  {
+   "activation_revision": 1,
+   "activation_state": "countdown",
+   "committed_at": "2027-01-15T08:00:00+00:00",
+   "deadline_at": "2027-01-15T08:00:35+00:00",
+   "event_id": "first",
+   "incident_id": "D1",
+   "receipt_id": "random",
+   "server_sequence": 1,
+   "status": "stored"
+  },
+  [
+   "observations",
+   200,
+   2
+  ],
+  [
+   "observations",
+   200,
+   3
+  ],
+  [
+   "+35s",
+   {
+    "supervisor": {
+     "activated_at": "2027-01-15T08:00:35+00:00",
+     "activation_reason": "countdown_expired",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "unconfirmed",
+     "assignment_event": null,
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [
+       {
+        "desk_id": "SIM-DESK-B",
+        "desk_name": "Training Desk B (fictional)",
+        "distance_km": 15.4
+       }
+      ],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": 9.6,
+      "reason": null,
+      "selection": "nearest",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "pending",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "simulated"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_sequence": 0,
+     "flags": [],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "journey": {
+      "access": {
+       "status": "unknown",
+       "value": null
+      },
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 1.0,
+      "carriageway": {
+       "status": "unknown",
+       "value": null
+      },
+      "event_id": "step-0",
+      "landmark": {
+       "status": "unknown",
+       "value": null
+      },
+      "location_revision": 1,
+      "map_version": "m1",
+      "observed_at": "2027-01-15T08:00:00Z",
+      "road": {
+       "status": "estimated",
+       "value": "NH-16"
+      },
+      "supporting_observations": [
+       "p1",
+       "p2"
+      ],
+      "travel_direction": {
+       "status": "estimated",
+       "value": "towards Cuttack"
+      }
+     },
+     "location": {
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 0.0,
+      "direction": null,
+      "landmark": null,
+      "latitude": 20.4625,
+      "longitude": 85.9832,
+      "observed_at": "2027-01-15T08:00:00Z",
+      "revision": 1,
+      "road": null,
+      "source": "simulator",
+      "status": "fix"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 0,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+      }
+     ],
+     "mode": "training",
+     "overdue": null,
+     "owner": null,
+     "provider": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:35+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "NH-16",
+       "travel_direction": "towards Cuttack"
+      }
+     },
+     "reconfirm_due": null,
+     "response": "no_reply_detected",
+     "sms_detail": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "masked": "unknown",
+      "reason": "",
+      "status": "simulated"
+     },
+     "status_sequence": 0,
+     "unit": null,
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 7
+    }
+   }
+  ],
+  [
+   "follow-up",
+   409,
+   {
+    "detail": "Owner and reason required"
+   }
+  ],
+  [
+   "follow-up",
+   200,
+   8
+  ],
+  [
+   "claims",
+   200,
+   10
+  ],
+  [
+   "dispatch",
+   200,
+   12
+  ],
+  [
+   "follow-up",
+   200,
+   13
+  ],
+  [
+   "+60s",
+   {
+    "supervisor": {
+     "accepted_at": "2027-01-15T08:00:35+00:00",
+     "activated_at": "2027-01-15T08:00:35+00:00",
+     "activation_reason": "countdown_expired",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "verified",
+     "assignment_event": "step-6",
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [
+       {
+        "desk_id": "SIM-DESK-B",
+        "desk_name": "Training Desk B (fictional)",
+        "distance_km": 15.4
+       }
+      ],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": 9.6,
+      "reason": null,
+      "selection": "nearest",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "watching",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "simulated"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_sequence": 1,
+     "flags": [],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "journey": {
+      "access": {
+       "status": "unknown",
+       "value": null
+      },
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 1.0,
+      "carriageway": {
+       "status": "unknown",
+       "value": null
+      },
+      "event_id": "step-0",
+      "landmark": {
+       "status": "unknown",
+       "value": null
+      },
+      "location_revision": 1,
+      "map_version": "m1",
+      "observed_at": "2027-01-15T08:00:00Z",
+      "road": {
+       "status": "estimated",
+       "value": "NH-16"
+      },
+      "supporting_observations": [
+       "p1",
+       "p2"
+      ],
+      "travel_direction": {
+       "status": "estimated",
+       "value": "towards Cuttack"
+      }
+     },
+     "location": {
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 0.0,
+      "direction": null,
+      "landmark": null,
+      "latitude": 20.4625,
+      "longitude": 85.9832,
+      "observed_at": "2027-01-15T08:00:00Z",
+      "revision": 1,
+      "road": null,
+      "source": "simulator",
+      "status": "fix"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 0,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+      },
+      {
+       "at": "2027-01-15T08:01:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 1,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL. Ref D1: unit U1 assigned. Arrival time unknown."
+      }
+     ],
+     "mode": "training",
+     "overdue": null,
+     "owner": "coordinator",
+     "owner_name": "Asha",
+     "provider": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:35+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "NH-16",
+       "travel_direction": "towards Cuttack"
+      }
+     },
+     "reconfirm_due": "2027-01-15T08:02:35+00:00",
+     "response": "no_reply_detected",
+     "sms_detail": {
+      "at": "2027-01-15T08:01:35+00:00",
+      "masked": "unknown",
+      "reason": "",
+      "status": "simulated"
+     },
+     "status_sequence": 1,
+     "unit": "U1",
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 14
+    }
+   }
+  ],
+  [
+   "dispatch",
+   200,
+   15
+  ],
+  [
+   "+121s",
+   {
+    "supervisor": {
+     "accepted_at": "2027-01-15T08:00:35+00:00",
+     "activated_at": "2027-01-15T08:00:35+00:00",
+     "activation_reason": "countdown_expired",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "stale",
+     "assignment_event": "step-6",
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [
+       {
+        "desk_id": "SIM-DESK-B",
+        "desk_name": "Training Desk B (fictional)",
+        "distance_km": 15.4
+       }
+      ],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": 9.6,
+      "reason": null,
+      "selection": "nearest",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "reconfirm",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "simulated"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_at": "2027-01-15T08:01:35+00:00",
+     "dispatch_sequence": 2,
+     "flags": [],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "journey": {
+      "access": {
+       "status": "unknown",
+       "value": null
+      },
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 1.0,
+      "carriageway": {
+       "status": "unknown",
+       "value": null
+      },
+      "event_id": "step-0",
+      "landmark": {
+       "status": "unknown",
+       "value": null
+      },
+      "location_revision": 1,
+      "map_version": "m1",
+      "observed_at": "2027-01-15T08:00:00Z",
+      "road": {
+       "status": "estimated",
+       "value": "NH-16"
+      },
+      "supporting_observations": [
+       "p1",
+       "p2"
+      ],
+      "travel_direction": {
+       "status": "estimated",
+       "value": "towards Cuttack"
+      }
+     },
+     "location": {
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 0.0,
+      "direction": null,
+      "landmark": null,
+      "latitude": 20.4625,
+      "longitude": 85.9832,
+      "observed_at": "2027-01-15T08:00:00Z",
+      "revision": 1,
+      "road": null,
+      "source": "simulator",
+      "status": "fix"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 0,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+      },
+      {
+       "at": "2027-01-15T08:01:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 1,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL. Ref D1: unit U1 assigned. Arrival time unknown."
+      }
+     ],
+     "mode": "training",
+     "overdue": null,
+     "owner": "coordinator",
+     "owner_name": "Asha",
+     "provider": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:35+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "NH-16",
+       "travel_direction": "towards Cuttack"
+      }
+     },
+     "reconfirm_due": null,
+     "response": "no_reply_detected",
+     "sms_detail": {
+      "at": "2027-01-15T08:01:35+00:00",
+      "masked": "unknown",
+      "reason": "",
+      "status": "simulated"
+     },
+     "status_sequence": 2,
+     "unit": "U1",
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 16
+    }
+   }
+  ],
+  [
+   "+30s",
+   {
+    "supervisor": {
+     "accepted_at": "2027-01-15T08:00:35+00:00",
+     "activated_at": "2027-01-15T08:00:35+00:00",
+     "activation_reason": "countdown_expired",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "stale",
+     "assignment_event": "step-6",
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [
+       {
+        "desk_id": "SIM-DESK-B",
+        "desk_name": "Training Desk B (fictional)",
+        "distance_km": 15.4
+       }
+      ],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": 9.6,
+      "reason": null,
+      "selection": "nearest",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "escalated",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "simulated"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_at": "2027-01-15T08:01:35+00:00",
+     "dispatch_sequence": 2,
+     "flags": [
+      "unit_not_reconfirmed"
+     ],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "journey": {
+      "access": {
+       "status": "unknown",
+       "value": null
+      },
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 1.0,
+      "carriageway": {
+       "status": "unknown",
+       "value": null
+      },
+      "event_id": "step-0",
+      "landmark": {
+       "status": "unknown",
+       "value": null
+      },
+      "location_revision": 1,
+      "map_version": "m1",
+      "observed_at": "2027-01-15T08:00:00Z",
+      "road": {
+       "status": "estimated",
+       "value": "NH-16"
+      },
+      "supporting_observations": [
+       "p1",
+       "p2"
+      ],
+      "travel_direction": {
+       "status": "estimated",
+       "value": "towards Cuttack"
+      }
+     },
+     "location": {
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 0.0,
+      "direction": null,
+      "landmark": null,
+      "latitude": 20.4625,
+      "longitude": 85.9832,
+      "observed_at": "2027-01-15T08:00:00Z",
+      "revision": 1,
+      "road": null,
+      "source": "simulator",
+      "status": "fix"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 0,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+      },
+      {
+       "at": "2027-01-15T08:01:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 1,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL. Ref D1: unit U1 assigned. Arrival time unknown."
+      }
+     ],
+     "mode": "training",
+     "overdue": {
+      "what": "check_unit",
+      "who": "Asha"
+     },
+     "owner": "coordinator",
+     "owner_name": "Asha",
+     "provider": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:35+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "NH-16",
+       "travel_direction": "towards Cuttack"
+      }
+     },
+     "reconfirm_due": null,
+     "response": "no_reply_detected",
+     "sms_detail": {
+      "at": "2027-01-15T08:01:35+00:00",
+      "masked": "unknown",
+      "reason": "",
+      "status": "simulated"
+     },
+     "status_sequence": 2,
+     "unit": "U1",
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 17
+    }
+   }
+  ],
+  [
+   "follow-up",
+   200,
+   18
+  ],
+  [
+   "+30s",
+   {
+    "supervisor": {
+     "accepted_at": "2027-01-15T08:00:35+00:00",
+     "activated_at": "2027-01-15T08:00:35+00:00",
+     "activation_reason": "countdown_expired",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "stale",
+     "assignment_event": "step-6",
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [
+       {
+        "desk_id": "SIM-DESK-B",
+        "desk_name": "Training Desk B (fictional)",
+        "distance_km": 15.4
+       }
+      ],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": 9.6,
+      "reason": null,
+      "selection": "nearest",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "escalated",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "simulated"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_at": "2027-01-15T08:01:35+00:00",
+     "dispatch_sequence": 2,
+     "flags": [
+      "unit_not_reconfirmed"
+     ],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "journey": {
+      "access": {
+       "status": "unknown",
+       "value": null
+      },
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 1.0,
+      "carriageway": {
+       "status": "unknown",
+       "value": null
+      },
+      "event_id": "step-0",
+      "landmark": {
+       "status": "unknown",
+       "value": null
+      },
+      "location_revision": 1,
+      "map_version": "m1",
+      "observed_at": "2027-01-15T08:00:00Z",
+      "road": {
+       "status": "estimated",
+       "value": "NH-16"
+      },
+      "supporting_observations": [
+       "p1",
+       "p2"
+      ],
+      "travel_direction": {
+       "status": "estimated",
+       "value": "towards Cuttack"
+      }
+     },
+     "location": {
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 0.0,
+      "direction": null,
+      "landmark": null,
+      "latitude": 20.4625,
+      "longitude": 85.9832,
+      "observed_at": "2027-01-15T08:00:00Z",
+      "revision": 1,
+      "road": null,
+      "source": "simulator",
+      "status": "fix"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 0,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+      },
+      {
+       "at": "2027-01-15T08:01:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 1,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL. Ref D1: unit U1 assigned. Arrival time unknown."
+      }
+     ],
+     "mode": "training",
+     "overdue": {
+      "what": "check_unit",
+      "who": "Asha"
+     },
+     "owner": "coordinator",
+     "owner_name": "Asha",
+     "provider": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:35+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "NH-16",
+       "travel_direction": "towards Cuttack"
+      }
+     },
+     "reconfirm_due": null,
+     "response": "no_reply_detected",
+     "sms_detail": {
+      "at": "2027-01-15T08:01:35+00:00",
+      "masked": "unknown",
+      "reason": "",
+      "status": "simulated"
+     },
+     "status_sequence": 2,
+     "unit": "U1",
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 19
+    }
+   }
+  ],
+  [
+   "dispatch",
+   200,
+   20
+  ],
+  [
+   "dispatch",
+   200,
+   22
+  ],
+  [
+   "dispatch",
+   200,
+   25
+  ],
+  [
+   "dispatch",
+   409,
+   {
+    "detail": "Wrong assignment"
+   }
+  ],
+  [
+   "+1s",
+   {
+    "supervisor": {
+     "accepted_at": "2027-01-15T08:00:35+00:00",
+     "activated_at": "2027-01-15T08:00:35+00:00",
+     "activation_reason": "countdown_expired",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "cancelled",
+     "assignment_event": null,
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [
+       {
+        "desk_id": "SIM-DESK-B",
+        "desk_name": "Training Desk B (fictional)",
+        "distance_km": 15.4
+       }
+      ],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": 9.6,
+      "reason": null,
+      "selection": "nearest",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "due",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "queued"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_at": "2027-01-15T08:04:36+00:00",
+     "dispatch_sequence": 5,
+     "flags": [],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "journey": {
+      "access": {
+       "status": "unknown",
+       "value": null
+      },
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 1.0,
+      "carriageway": {
+       "status": "unknown",
+       "value": null
+      },
+      "event_id": "step-0",
+      "landmark": {
+       "status": "unknown",
+       "value": null
+      },
+      "location_revision": 1,
+      "map_version": "m1",
+      "observed_at": "2027-01-15T08:00:00Z",
+      "road": {
+       "status": "estimated",
+       "value": "NH-16"
+      },
+      "supporting_observations": [
+       "p1",
+       "p2"
+      ],
+      "travel_direction": {
+       "status": "estimated",
+       "value": "towards Cuttack"
+      }
+     },
+     "location": {
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 0.0,
+      "direction": null,
+      "landmark": null,
+      "latitude": 20.4625,
+      "longitude": 85.9832,
+      "observed_at": "2027-01-15T08:00:00Z",
+      "revision": 1,
+      "road": null,
+      "source": "simulator",
+      "status": "fix"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 0,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+      },
+      {
+       "at": "2027-01-15T08:01:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 1,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL. Ref D1: unit U1 assigned. Arrival time unknown."
+      },
+      {
+       "at": "2027-01-15T08:04:37+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "Outdated or disputed update",
+       "seq": 4,
+       "status": "skipped",
+       "text": "Withheld"
+      }
+     ],
+     "mode": "training",
+     "overdue": null,
+     "owner": "coordinator",
+     "owner_name": "Asha",
+     "provider": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:35+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "NH-16",
+       "travel_direction": "towards Cuttack"
+      }
+     },
+     "reconfirm_due": null,
+     "response": "no_reply_detected",
+     "sms_detail": {
+      "at": "2027-01-15T08:04:36+00:00",
+      "masked": "unknown",
+      "reason": "",
+      "status": "queued"
+     },
+     "status_sequence": 5,
+     "unit": null,
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 26
+    }
+   }
+  ],
+  [
+   "+1s",
+   {
+    "supervisor": {
+     "accepted_at": "2027-01-15T08:00:35+00:00",
+     "activated_at": "2027-01-15T08:00:35+00:00",
+     "activation_reason": "countdown_expired",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "cancelled",
+     "assignment_event": null,
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [
+       {
+        "desk_id": "SIM-DESK-B",
+        "desk_name": "Training Desk B (fictional)",
+        "distance_km": 15.4
+       }
+      ],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": 9.6,
+      "reason": null,
+      "selection": "nearest",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "due",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "simulated"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:35+00:00",
+     "dispatch_at": "2027-01-15T08:04:36+00:00",
+     "dispatch_sequence": 5,
+     "flags": [],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "journey": {
+      "access": {
+       "status": "unknown",
+       "value": null
+      },
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 1.0,
+      "carriageway": {
+       "status": "unknown",
+       "value": null
+      },
+      "event_id": "step-0",
+      "landmark": {
+       "status": "unknown",
+       "value": null
+      },
+      "location_revision": 1,
+      "map_version": "m1",
+      "observed_at": "2027-01-15T08:00:00Z",
+      "road": {
+       "status": "estimated",
+       "value": "NH-16"
+      },
+      "supporting_observations": [
+       "p1",
+       "p2"
+      ],
+      "travel_direction": {
+       "status": "estimated",
+       "value": "towards Cuttack"
+      }
+     },
+     "location": {
+      "accuracy_m": 9.0,
+      "age_at_trigger_s": 0.0,
+      "direction": null,
+      "landmark": null,
+      "latitude": 20.4625,
+      "longitude": 85.9832,
+      "observed_at": "2027-01-15T08:00:00Z",
+      "revision": 1,
+      "road": null,
+      "source": "simulator",
+      "status": "fix"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 0,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+      },
+      {
+       "at": "2027-01-15T08:01:35+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 1,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL. Ref D1: unit U1 assigned. Arrival time unknown."
+      },
+      {
+       "at": "2027-01-15T08:04:37+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "Outdated or disputed update",
+       "seq": 4,
+       "status": "skipped",
+       "text": "Withheld"
+      },
+      {
+       "at": "2027-01-15T08:04:38+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "",
+       "seq": 5,
+       "status": "simulated",
+       "text": "TARAQ TRAINING DRILL. Ref D1: unit U2 cancelled. Replacement not confirmed."
+      }
+     ],
+     "mode": "training",
+     "overdue": null,
+     "owner": "coordinator",
+     "owner_name": "Asha",
+     "provider": {
+      "at": "2027-01-15T08:00:35+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:35+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "NH-16",
+       "travel_direction": "towards Cuttack"
+      }
+     },
+     "reconfirm_due": null,
+     "response": "no_reply_detected",
+     "sms_detail": {
+      "at": "2027-01-15T08:04:38+00:00",
+      "masked": "unknown",
+      "reason": "",
+      "status": "simulated"
+     },
+     "status_sequence": 5,
+     "unit": null,
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 27
+    }
+   }
+  ],
+  [
+   "intake",
+   200,
+   28
+  ],
+  [
+   "intake",
+   200,
+   29
+  ],
+  [
+   "claims",
+   200,
+   30
+  ],
+  [
+   "dispatch",
+   409,
+   {
+    "detail": "Location unresolved"
+   }
+  ],
+  [
+   "location",
+   200,
+   31
+  ],
+  [
+   "dispatch",
+   200,
+   33
+  ],
+  [
+   "claims",
+   200,
+   35
+  ],
+  [
+   "decision",
+   200,
+   36
+  ],
+  [
+   "hospital",
+   200,
+   37
+  ],
+  [
+   "follow-up",
+   200,
+   38
+  ],
+  [
+   "hospital",
+   409,
+   {
+    "detail": "Incident is terminal"
+   }
+  ],
+  [
+   {
+    "actor": "vehicle",
+    "event": "first",
+    "kind": "stored",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 1
+   },
+   {
+    "actor": "vehicle",
+    "event": "step-0",
+    "kind": "journey_context",
+    "links": {
+     "trigger": "first"
+    },
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 2
+   },
+   {
+    "actor": "vehicle",
+    "event": "step-1",
+    "kind": "observations",
+    "links": {
+     "trigger": "first"
+    },
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 3
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "incident_activated",
+    "links": {
+     "trigger": "first"
+    },
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 4
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "sms_queued",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 5
+   },
+   {
+    "actor": "simulation",
+    "event": "sys-random",
+    "kind": "dispatcher_call_simulated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 6
+   },
+   {
+    "actor": "simulated",
+    "event": "sys-random",
+    "kind": "sms_simulated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 7
+   },
+   {
+    "actor": "coordinator",
+    "event": "step-4",
+    "kind": "accept",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 8
+   },
+   {
+    "actor": "voice",
+    "event": "step-5",
+    "kind": "dispatch_reported",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 9
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "check_existing_request",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 10
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "sms_queued",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 11
+   },
+   {
+    "actor": "dispatcher",
+    "event": "step-6",
+    "kind": "unit_assigned",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 12
+   },
+   {
+    "actor": "coordinator",
+    "event": "step-7",
+    "kind": "check",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:00:35+00:00",
+    "seq": 13
+   },
+   {
+    "actor": "simulated",
+    "event": "sys-random",
+    "kind": "sms_simulated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:01:35+00:00",
+    "seq": 14
+   },
+   {
+    "actor": "dispatcher",
+    "event": "step-9",
+    "kind": "unit_reconfirmed",
+    "links": {
+     "activation": "sys-random",
+     "supersedes": "step-6"
+    },
+    "recorded_at": "2027-01-15T08:01:35+00:00",
+    "seq": 15
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "unit_reconfirmation_due",
+    "links": {},
+    "recorded_at": "2027-01-15T08:03:36+00:00",
+    "seq": 16
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "check_escalated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:06+00:00",
+    "seq": 17
+   },
+   {
+    "actor": "coordinator",
+    "event": "step-12",
+    "kind": "check",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:04:06+00:00",
+    "seq": 18
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "check_escalated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:36+00:00",
+    "seq": 19
+   },
+   {
+    "actor": "dispatcher",
+    "event": "step-14",
+    "kind": "unit_reconfirmed",
+    "links": {
+     "activation": "sys-random",
+     "supersedes": "step-6"
+    },
+    "recorded_at": "2027-01-15T08:04:36+00:00",
+    "seq": 20
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "sms_queued",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:36+00:00",
+    "seq": 21
+   },
+   {
+    "actor": "dispatcher",
+    "event": "step-15",
+    "kind": "unit_assigned",
+    "links": {
+     "activation": "sys-random",
+     "supersedes": "step-6"
+    },
+    "recorded_at": "2027-01-15T08:04:36+00:00",
+    "seq": 22
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "sms_queued",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:36+00:00",
+    "seq": 23
+   },
+   {
+    "actor": "dispatcher",
+    "event": "step-16",
+    "kind": "unit_cancelled",
+    "links": {
+     "activation": "sys-random",
+     "supersedes": "step-15"
+    },
+    "recorded_at": "2027-01-15T08:04:36+00:00",
+    "seq": 24
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "check_existing_request",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:36+00:00",
+    "seq": 25
+   },
+   {
+    "actor": "simulated",
+    "event": "sys-random",
+    "kind": "sms_skipped",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:37+00:00",
+    "seq": 26
+   },
+   {
+    "actor": "simulated",
+    "event": "sys-random",
+    "kind": "sms_simulated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 27
+   },
+   {
+    "actor": "intake",
+    "event": "step-20",
+    "kind": "intake",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 28
+   },
+   {
+    "actor": "intake",
+    "event": "step-21",
+    "kind": "intake",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 29
+   },
+   {
+    "actor": "voice",
+    "event": "step-22",
+    "kind": "location_disputed",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 30
+   },
+   {
+    "actor": "coordinator",
+    "event": "step-24",
+    "kind": "location",
+    "links": {
+     "activation": "sys-random",
+     "corrects": "first"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 31
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "sms_queued",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 32
+   },
+   {
+    "actor": "dispatcher",
+    "event": "step-25",
+    "kind": "unit_assigned",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 33
+   },
+   {
+    "actor": "voice",
+    "event": "step-26",
+    "kind": "dispatch_denied",
+    "links": {
+     "activation": "sys-random",
+     "disputes": "step-25"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 34
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "check_existing_request",
+    "links": {},
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 35
+   },
+   {
+    "actor": "vehicle",
+    "event": "step-27",
+    "kind": "late_cancellation_review",
+    "links": {
+     "trigger": "first"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 36
+   },
+   {
+    "actor": "hospital",
+    "event": "step-28",
+    "kind": "hospital",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 37
+   },
+   {
+    "actor": "coordinator",
+    "event": "step-29",
+    "kind": "close",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:04:38+00:00",
+    "seq": 38
+   }
+  ],
+  [
+   [
+    "simulated"
+   ]
+  ],
+  [
+   [
+    "SMS",
+    0,
+    1800000035.0,
+    "simulated",
+    0
+   ],
+   [
+    "CALL",
+    0,
+    1800000035.0,
+    "simulated",
+    0
+   ],
+   [
+    "SMS",
+    1,
+    1800000035.0,
+    "simulated",
+    0
+   ],
+   [
+    "SMS",
+    4,
+    1800000276.0,
+    "skipped",
+    0
+   ],
+   [
+    "SMS",
+    5,
+    1800000276.0,
+    "simulated",
+    0
+   ],
+   [
+    "SMS",
+    6,
+    1800000278.0,
+    "queued",
+    0
+   ]
+  ],
+  {
+   "coordinator": {
+    "accepted_at": "2027-01-15T08:00:35+00:00",
+    "activated_at": "2027-01-15T08:00:35+00:00",
+    "activation_reason": "countdown_expired",
+    "activation_revision": 3,
+    "activation_state": "closed",
+    "assignment": "disputed",
+    "assignment_event": "step-25",
+    "call": {
+     "action_id": "D1:2:first_call",
+     "adapter": "simulated",
+     "alternatives": [],
+     "desk_id": "SIM-DESK-A",
+     "desk_name": "Training Desk A (fictional)",
+     "distance_km": null,
+     "reason": null,
+     "selection": "configured_coverage",
+     "status": "simulated",
+     "voice_agent": "dispatcher"
+    },
+    "check": "due",
+    "contact_notifications": {
+     "call": "simulated",
+     "sms": "queued"
+    },
+    "crash_time": "2027-01-15T08:00:00+00:00",
+    "deadline_at": "2027-01-15T08:00:35+00:00",
+    "dispatch_at": "2027-01-15T08:04:38+00:00",
+    "dispatch_sequence": 6,
+    "dispute": null,
+    "flags": [
+     "read_back_conflict",
+     "late_cancellation_review",
+     "desk_review"
+    ],
+    "hospital_report": "unavailable",
+    "incident_id": "D1",
+    "intake": "R-1",
+    "journey": null,
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": "Manguli toll",
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 2,
+     "road": null,
+     "source": "coordinator",
+     "status": "landmark_only"
+    },
+    "location_disputed": false,
+    "medical_condition": "unknown",
+    "messages": [
+     {
+      "at": "2027-01-15T08:00:35+00:00",
+      "id": "random",
+      "masked": "unknown",
+      "reason": "",
+      "seq": 0,
+      "status": "simulated",
+      "text": "TARAQ TRAINING DRILL, not a real emergency. Possible crash 13:30 IST near 20.4625, 85.9832, NH-16, towards Cuttack. Ambulance not confirmed. Ref D1"
+     },
+     {
+      "at": "2027-01-15T08:01:35+00:00",
+      "id": "random",
+      "masked": "unknown",
+      "reason": "",
+      "seq": 1,
+      "status": "simulated",
+      "text": "TARAQ TRAINING DRILL. Ref D1: unit U1 assigned. Arrival time unknown."
+     },
+     {
+      "at": "2027-01-15T08:04:37+00:00",
+      "id": "random",
+      "masked": "unknown",
+      "reason": "Outdated or disputed update",
+      "seq": 4,
+      "status": "skipped",
+      "text": "Withheld"
+     },
+     {
+      "at": "2027-01-15T08:04:38+00:00",
+      "id": "random",
+      "masked": "unknown",
+      "reason": "",
+      "seq": 5,
+      "status": "simulated",
+      "text": "TARAQ TRAINING DRILL. Ref D1: unit U2 cancelled. Replacement not confirmed."
+     }
+    ],
+    "mode": "training",
+    "overdue": null,
+    "owner": "coordinator",
+    "owner_name": "Asha",
+    "provider": {
+     "at": "2027-01-15T08:00:35+00:00",
+     "revision": 1,
+     "status": "simulated",
+     "updated": "2027-01-15T08:00:35+00:00",
+     "variables": {
+      "crash_time": "15 Jan 2027 01:30 PM IST",
+      "driver_response": "unknown",
+      "location": "NH-16",
+      "travel_direction": "towards Cuttack"
+     }
+    },
+    "read_back": null,
+    "read_back_check": null,
+    "reconfirm_due": null,
+    "response": "no_reply_detected",
+    "sms_detail": {
+     "at": "2027-01-15T08:04:38+00:00",
+     "masked": "unknown",
+     "reason": "",
+     "status": "queued"
+    },
+    "status_sequence": 7,
+    "unit": "U3",
+    "vehicle": {
+     "airbag_signal": null,
+     "belt": null,
+     "driver_response": "unknown",
+     "engine": null,
+     "impact_direction": null,
+     "impact_g": null,
+     "pre_event_speed_kmh": null,
+     "rollover": null,
+     "source": "injected_fixture"
+    },
+    "version": 38
+   },
+   "dispatcher": {
+    "activated_at": "2027-01-15T08:00:35+00:00",
+    "activation_revision": 3,
+    "activation_state": "closed",
+    "assigned_revision": 2,
+    "assignment": "disputed",
+    "assignment_event": "step-25",
+    "call": {
+     "adapter": "simulated",
+     "desk_name": "Training Desk A (fictional)",
+     "status": "simulated"
+    },
+    "crash_time": "2027-01-15T08:00:00+00:00",
+    "deadline_at": "2027-01-15T08:00:35+00:00",
+    "dispatch_at": "2027-01-15T08:04:38+00:00",
+    "dispatch_sequence": 6,
+    "incident_id": "D1",
+    "journey": null,
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": "Manguli toll",
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 2,
+     "road": null,
+     "source": "coordinator",
+     "status": "landmark_only"
+    },
+    "location_disputed": false,
+    "medical_condition": "unknown",
+    "mode": "training",
+    "overdue": null,
+    "owner": "coordinator",
+    "owner_name": "Asha",
+    "provider": {
+     "answer_source": null,
+     "status": "simulated",
+     "updated": "2027-01-15T08:00:35+00:00"
+    },
+    "reconfirm_due": null,
+    "reports": [],
+    "status_sequence": 7,
+    "unit": "U3",
+    "version": 38
+   },
+   "hospital": {
+    "activated_at": "2027-01-15T08:00:35+00:00",
+    "activation_revision": 3,
+    "activation_state": "closed",
+    "deadline_at": "2027-01-15T08:00:35+00:00",
+    "hospital_report": "unavailable",
+    "incident_id": "D1",
+    "medical_condition": "unknown",
+    "mode": "training",
+    "version": 38
+   },
+   "intake": {
+    "activated_at": "2027-01-15T08:00:35+00:00",
+    "activation_revision": 3,
+    "activation_state": "closed",
+    "assignment": "disputed",
+    "deadline_at": "2027-01-15T08:00:35+00:00",
+    "dispute": null,
+    "incident_id": "D1",
+    "journey": null,
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": "Manguli toll",
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 2,
+     "road": null,
+     "source": "coordinator",
+     "status": "landmark_only"
+    },
+    "location_disputed": false,
+    "medical_condition": "unknown",
+    "mode": "training",
+    "owner": "coordinator",
+    "read_back_check": null,
+    "version": 38
+   },
+   "vehicle": {
+    "activated_at": "2027-01-15T08:00:35+00:00",
+    "activation_revision": 3,
+    "activation_state": "closed",
+    "assignment": "disputed",
+    "call": {
+     "action_id": "D1:2:first_call",
+     "adapter": "simulated",
+     "alternatives": [],
+     "desk_id": "SIM-DESK-A",
+     "desk_name": "Training Desk A (fictional)",
+     "distance_km": null,
+     "reason": null,
+     "selection": "configured_coverage",
+     "status": "simulated",
+     "voice_agent": "dispatcher"
+    },
+    "contact_notifications": {
+     "call": "simulated",
+     "sms": "queued"
+    },
+    "crash_time": "2027-01-15T08:00:00+00:00",
+    "deadline_at": "2027-01-15T08:00:35+00:00",
+    "dispatch_at": "2027-01-15T08:04:38+00:00",
+    "dispatch_sequence": 6,
+    "hospital_report": "unavailable",
+    "incident_id": "D1",
+    "journey": null,
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": "Manguli toll",
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 2,
+     "road": null,
+     "source": "coordinator",
+     "status": "landmark_only"
+    },
+    "location_disputed": false,
+    "medical_condition": "unknown",
+    "mode": "training",
+    "owner": "coordinator",
+    "response": "no_reply_detected",
+    "sms_detail": {
+     "at": "2027-01-15T08:04:38+00:00",
+     "masked": "unknown",
+     "reason": "",
+     "status": "queued"
+    },
+    "status_sequence": 7,
+    "unit": "U3",
+    "version": 38
+   }
+  }
+ ],
+ "far": [
+  {
+   "activation_revision": 2,
+   "activation_state": "active",
+   "committed_at": "2027-01-15T08:00:00+00:00",
+   "deadline_at": "2027-01-15T08:00:00+00:00",
+   "event_id": "first",
+   "incident_id": "D1",
+   "receipt_id": "random",
+   "server_sequence": 4,
+   "status": "stored"
+  },
+  [
+   "+0s",
+   {
+    "supervisor": {
+     "activated_at": "2027-01-15T08:00:00+00:00",
+     "activation_reason": "manual_sos",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "unconfirmed",
+     "assignment_event": null,
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [],
+      "desk_id": null,
+      "desk_name": null,
+      "distance_km": null,
+      "reason": "location_missing",
+      "selection": "none",
+      "status": "blocked",
+      "voice_agent": "dispatcher"
+     },
+     "check": "due",
+     "contact_notifications": {
+      "call": "blocked",
+      "sms": "skipped"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:00+00:00",
+     "dispatch_sequence": 0,
+     "flags": [
+      "desk_selection_required"
+     ],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "location": {
+      "accuracy_m": null,
+      "age_at_trigger_s": null,
+      "direction": null,
+      "landmark": null,
+      "latitude": null,
+      "longitude": null,
+      "observed_at": null,
+      "revision": 1,
+      "road": null,
+      "source": "unknown",
+      "status": "missing"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:00+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "No contact saved",
+       "seq": 0,
+       "status": "skipped",
+       "text": "Withheld"
+      }
+     ],
+     "mode": "training",
+     "overdue": null,
+     "owner": null,
+     "reconfirm_due": null,
+     "response": "unknown",
+     "sms_detail": {
+      "at": "2027-01-15T08:00:00+00:00",
+      "masked": "unknown",
+      "reason": "No contact saved",
+      "status": "skipped"
+     },
+     "status_sequence": 0,
+     "unit": null,
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 5
+    }
+   }
+  ],
+  [
+   "+40s",
+   {
+    "supervisor": {
+     "activated_at": "2027-01-15T08:00:00+00:00",
+     "activation_reason": "manual_sos",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "unconfirmed",
+     "assignment_event": null,
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [],
+      "desk_id": null,
+      "desk_name": null,
+      "distance_km": null,
+      "reason": "location_missing",
+      "selection": "none",
+      "status": "blocked",
+      "voice_agent": "dispatcher"
+     },
+     "check": "escalated",
+     "contact_notifications": {
+      "call": "blocked",
+      "sms": "skipped"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:00+00:00",
+     "dispatch_sequence": 0,
+     "flags": [
+      "desk_selection_required",
+      "unowned",
+      "unchecked"
+     ],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "location": {
+      "accuracy_m": null,
+      "age_at_trigger_s": null,
+      "direction": null,
+      "landmark": null,
+      "latitude": null,
+      "longitude": null,
+      "observed_at": null,
+      "revision": 1,
+      "road": null,
+      "source": "unknown",
+      "status": "missing"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:00+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "No contact saved",
+       "seq": 0,
+       "status": "skipped",
+       "text": "Withheld"
+      }
+     ],
+     "mode": "training",
+     "overdue": {
+      "what": "accept",
+      "who": null
+     },
+     "owner": null,
+     "reconfirm_due": null,
+     "response": "unknown",
+     "sms_detail": {
+      "at": "2027-01-15T08:00:00+00:00",
+      "masked": "unknown",
+      "reason": "No contact saved",
+      "status": "skipped"
+     },
+     "status_sequence": 0,
+     "unit": null,
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 7
+    }
+   }
+  ],
+  [
+   "follow-up",
+   200,
+   8
+  ],
+  [
+   "desk",
+   409,
+   {
+    "detail": "Desk is not eligible"
+   }
+  ],
+  [
+   "desk",
+   200,
+   9
+  ],
+  [
+   "+1s",
+   {
+    "supervisor": {
+     "accepted_at": "2027-01-15T08:00:40+00:00",
+     "activated_at": "2027-01-15T08:00:00+00:00",
+     "activation_reason": "manual_sos",
+     "activation_revision": 2,
+     "activation_state": "active",
+     "assignment": "unconfirmed",
+     "assignment_event": null,
+     "call": {
+      "action_id": "D1:2:first_call",
+      "adapter": "simulated",
+      "alternatives": [],
+      "desk_id": "SIM-DESK-A",
+      "desk_name": "Training Desk A (fictional)",
+      "distance_km": null,
+      "reason": null,
+      "selection": "coordinator",
+      "status": "simulated",
+      "voice_agent": "dispatcher"
+     },
+     "check": "escalated",
+     "contact_notifications": {
+      "call": "simulated",
+      "sms": "skipped"
+     },
+     "crash_time": "2027-01-15T08:00:00+00:00",
+     "deadline_at": "2027-01-15T08:00:00+00:00",
+     "dispatch_sequence": 0,
+     "flags": [
+      "unowned",
+      "unchecked"
+     ],
+     "hospital_report": "unknown",
+     "incident_id": "D1",
+     "intake": null,
+     "location": {
+      "accuracy_m": null,
+      "age_at_trigger_s": null,
+      "direction": null,
+      "landmark": null,
+      "latitude": null,
+      "longitude": null,
+      "observed_at": null,
+      "revision": 1,
+      "road": null,
+      "source": "unknown",
+      "status": "missing"
+     },
+     "medical_condition": "unknown",
+     "messages": [
+      {
+       "at": "2027-01-15T08:00:00+00:00",
+       "id": "random",
+       "masked": "unknown",
+       "reason": "No contact saved",
+       "seq": 0,
+       "status": "skipped",
+       "text": "Withheld"
+      }
+     ],
+     "mode": "training",
+     "overdue": {
+      "what": "check_request",
+      "who": "Asha"
+     },
+     "owner": "coordinator",
+     "owner_name": "Asha",
+     "provider": {
+      "at": "2027-01-15T08:00:41+00:00",
+      "revision": 1,
+      "status": "simulated",
+      "updated": "2027-01-15T08:00:41+00:00",
+      "variables": {
+       "crash_time": "15 Jan 2027 01:30 PM IST",
+       "driver_response": "unknown",
+       "location": "a location the coordinator will confirm",
+       "travel_direction": "unknown"
+      }
+     },
+     "reconfirm_due": null,
+     "response": "unknown",
+     "sms_detail": {
+      "at": "2027-01-15T08:00:00+00:00",
+      "masked": "unknown",
+      "reason": "No contact saved",
+      "status": "skipped"
+     },
+     "status_sequence": 0,
+     "unit": null,
+     "vehicle": {
+      "airbag_signal": null,
+      "belt": null,
+      "driver_response": "unknown",
+      "engine": null,
+      "impact_direction": null,
+      "impact_g": null,
+      "pre_event_speed_kmh": null,
+      "rollover": null,
+      "source": "injected_fixture"
+     },
+     "version": 10
+    }
+   }
+  ],
+  [
+   {
+    "actor": "vehicle",
+    "event": "first",
+    "kind": "stored",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 1
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "incident_activated",
+    "links": {
+     "trigger": "first"
+    },
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 2
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "sms_queued",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 3
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "check_existing_request",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 4
+   },
+   {
+    "actor": "simulated",
+    "event": "sys-random",
+    "kind": "sms_skipped",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:00+00:00",
+    "seq": 5
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "supervisor_required",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:40+00:00",
+    "seq": 6
+   },
+   {
+    "actor": "system",
+    "event": "sys-random",
+    "kind": "check_escalated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:40+00:00",
+    "seq": 7
+   },
+   {
+    "actor": "coordinator",
+    "event": "step-2",
+    "kind": "accept",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:00:40+00:00",
+    "seq": 8
+   },
+   {
+    "actor": "coordinator",
+    "event": "step-4",
+    "kind": "desk",
+    "links": {
+     "activation": "sys-random"
+    },
+    "recorded_at": "2027-01-15T08:00:40+00:00",
+    "seq": 9
+   },
+   {
+    "actor": "simulation",
+    "event": "sys-random",
+    "kind": "dispatcher_call_simulated",
+    "links": {},
+    "recorded_at": "2027-01-15T08:00:41+00:00",
+    "seq": 10
+   }
+  ],
+  [
+   [
+    "simulated"
+   ]
+  ],
+  [
+   [
+    "SMS",
+    0,
+    1800000000.0,
+    "skipped",
+    0
+   ],
+   [
+    "CALL",
+    0,
+    1800000041.0,
+    "simulated",
+    0
+   ]
+  ],
+  {
+   "coordinator": {
+    "accepted_at": "2027-01-15T08:00:40+00:00",
+    "activated_at": "2027-01-15T08:00:00+00:00",
+    "activation_reason": "manual_sos",
+    "activation_revision": 2,
+    "activation_state": "active",
+    "assignment": "unconfirmed",
+    "assignment_event": null,
+    "call": {
+     "action_id": "D1:2:first_call",
+     "adapter": "simulated",
+     "alternatives": [],
+     "desk_id": "SIM-DESK-A",
+     "desk_name": "Training Desk A (fictional)",
+     "distance_km": null,
+     "reason": null,
+     "selection": "coordinator",
+     "status": "simulated",
+     "voice_agent": "dispatcher"
+    },
+    "check": "escalated",
+    "contact_notifications": {
+     "call": "simulated",
+     "sms": "skipped"
+    },
+    "crash_time": "2027-01-15T08:00:00+00:00",
+    "deadline_at": "2027-01-15T08:00:00+00:00",
+    "dispatch_sequence": 0,
+    "flags": [
+     "unowned",
+     "unchecked"
+    ],
+    "hospital_report": "unknown",
+    "incident_id": "D1",
+    "intake": null,
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": null,
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 1,
+     "road": null,
+     "source": "unknown",
+     "status": "missing"
+    },
+    "medical_condition": "unknown",
+    "messages": [
+     {
+      "at": "2027-01-15T08:00:00+00:00",
+      "id": "random",
+      "masked": "unknown",
+      "reason": "No contact saved",
+      "seq": 0,
+      "status": "skipped",
+      "text": "Withheld"
+     }
+    ],
+    "mode": "training",
+    "overdue": {
+     "what": "check_request",
+     "who": "Asha"
+    },
+    "owner": "coordinator",
+    "owner_name": "Asha",
+    "provider": {
+     "at": "2027-01-15T08:00:41+00:00",
+     "revision": 1,
+     "status": "simulated",
+     "updated": "2027-01-15T08:00:41+00:00",
+     "variables": {
+      "crash_time": "15 Jan 2027 01:30 PM IST",
+      "driver_response": "unknown",
+      "location": "a location the coordinator will confirm",
+      "travel_direction": "unknown"
+     }
+    },
+    "reconfirm_due": null,
+    "response": "unknown",
+    "sms_detail": {
+     "at": "2027-01-15T08:00:00+00:00",
+     "masked": "unknown",
+     "reason": "No contact saved",
+     "status": "skipped"
+    },
+    "status_sequence": 0,
+    "unit": null,
+    "vehicle": {
+     "airbag_signal": null,
+     "belt": null,
+     "driver_response": "unknown",
+     "engine": null,
+     "impact_direction": null,
+     "impact_g": null,
+     "pre_event_speed_kmh": null,
+     "rollover": null,
+     "source": "injected_fixture"
+    },
+    "version": 10
+   },
+   "dispatcher": {
+    "activated_at": "2027-01-15T08:00:00+00:00",
+    "activation_revision": 2,
+    "activation_state": "active",
+    "assignment": "unconfirmed",
+    "assignment_event": null,
+    "call": {
+     "adapter": "simulated",
+     "desk_name": "Training Desk A (fictional)",
+     "status": "simulated"
+    },
+    "crash_time": "2027-01-15T08:00:00+00:00",
+    "deadline_at": "2027-01-15T08:00:00+00:00",
+    "dispatch_sequence": 0,
+    "incident_id": "D1",
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": null,
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 1,
+     "road": null,
+     "source": "unknown",
+     "status": "missing"
+    },
+    "medical_condition": "unknown",
+    "mode": "training",
+    "overdue": {
+     "what": "check_request",
+     "who": "Asha"
+    },
+    "owner": "coordinator",
+    "owner_name": "Asha",
+    "provider": {
+     "answer_source": null,
+     "status": "simulated",
+     "updated": "2027-01-15T08:00:41+00:00"
+    },
+    "reconfirm_due": null,
+    "reports": [],
+    "status_sequence": 0,
+    "unit": null,
+    "version": 10
+   },
+   "hospital": {
+    "activated_at": "2027-01-15T08:00:00+00:00",
+    "activation_revision": 2,
+    "activation_state": "active",
+    "deadline_at": "2027-01-15T08:00:00+00:00",
+    "hospital_report": "unknown",
+    "incident_id": "D1",
+    "medical_condition": "unknown",
+    "mode": "training",
+    "version": 10
+   },
+   "intake": {
+    "activated_at": "2027-01-15T08:00:00+00:00",
+    "activation_revision": 2,
+    "activation_state": "active",
+    "assignment": "unconfirmed",
+    "deadline_at": "2027-01-15T08:00:00+00:00",
+    "incident_id": "D1",
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": null,
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 1,
+     "road": null,
+     "source": "unknown",
+     "status": "missing"
+    },
+    "medical_condition": "unknown",
+    "mode": "training",
+    "owner": "coordinator",
+    "version": 10
+   },
+   "vehicle": {
+    "activated_at": "2027-01-15T08:00:00+00:00",
+    "activation_revision": 2,
+    "activation_state": "active",
+    "assignment": "unconfirmed",
+    "call": {
+     "action_id": "D1:2:first_call",
+     "adapter": "simulated",
+     "alternatives": [],
+     "desk_id": "SIM-DESK-A",
+     "desk_name": "Training Desk A (fictional)",
+     "distance_km": null,
+     "reason": null,
+     "selection": "coordinator",
+     "status": "simulated",
+     "voice_agent": "dispatcher"
+    },
+    "contact_notifications": {
+     "call": "simulated",
+     "sms": "skipped"
+    },
+    "crash_time": "2027-01-15T08:00:00+00:00",
+    "deadline_at": "2027-01-15T08:00:00+00:00",
+    "dispatch_sequence": 0,
+    "hospital_report": "unknown",
+    "incident_id": "D1",
+    "location": {
+     "accuracy_m": null,
+     "age_at_trigger_s": null,
+     "direction": null,
+     "landmark": null,
+     "latitude": null,
+     "longitude": null,
+     "observed_at": null,
+     "revision": 1,
+     "road": null,
+     "source": "unknown",
+     "status": "missing"
+    },
+    "medical_condition": "unknown",
+    "mode": "training",
+    "owner": "coordinator",
+    "response": "unknown",
+    "sms_detail": {
+     "at": "2027-01-15T08:00:00+00:00",
+     "masked": "unknown",
+     "reason": "No contact saved",
+     "status": "skipped"
+    },
+    "status_sequence": 0,
+    "unit": null,
+    "version": 10
+   }
+  }
+ ]
+}

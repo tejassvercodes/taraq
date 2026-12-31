@@ -68,7 +68,7 @@ fun ClockFace(ms:Long, modifier:Modifier) {
             val stroke = Stroke(width=size.width*.036f,cap=StrokeCap.Round)
             val inset=stroke.width/2
             drawCircle(track,radius=size.width/2-inset,style=stroke)
-            drawArc(red,-90f,360f*ms/35000f,false,Offset(inset,inset),
+            drawArc(red,-90f,360f*ms/Countdown.LENGTH,false,Offset(inset,inset),
                 Size(size.width-2*inset,size.height-2*inset),style=stroke)
         }
         Column(horizontalAlignment=Alignment.CenterHorizontally) {

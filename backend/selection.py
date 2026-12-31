@@ -1,84 +1,115 @@
 """Deterministic desk choice and read-back comparison. No model is involved."""
+
 import math
 import re
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from .directory import HospitalDesk
 
 MAX_ACCURACY_M = 100
 MAX_AGE_S = 60
 MAX_RANGE_KM = 50
 
 # Around Manguli, Cuttack and Bhubaneswar lie the same way along NH-16.
-SIDES = {"SW": ("cuttack", "bhubaneswar", "jagatpur", "puri"),
-         "NE": ("chandikhol", "bhadrak", "balasore", "jajpur", "kolkata", "paradip")}
+SIDES = {
+    "SW": ("cuttack", "bhubaneswar", "jagatpur", "puri"),
+    "NE": ("chandikhol", "bhadrak", "balasore", "jajpur", "kolkata", "paradip"),
+}
 
 
-def distance_km(a, b, c, d):
-    p, q = math.radians(a), math.radians(c)
-    h = math.sin((q - p) / 2) ** 2 + math.cos(p) * math.cos(q) * math.sin(math.radians(d - b) / 2) ** 2
+def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance (haversine)."""
+    p, q = math.radians(lat1), math.radians(lat2)
+    h = math.sin((q - p) / 2) ** 2 + math.cos(p) * math.cos(q) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
     return 6371 * 2 * math.asin(math.sqrt(h))
 
 
-def eligible(desk):
+def eligible(desk: HospitalDesk) -> bool:
     return desk.emergency_capable and desk.consented and desk.available
 
 
-def choose(desks, location, disputed=False):
+def _nobody(reason: str) -> dict[str, Any]:
+    empty = dict.fromkeys(("desk_id", "desk_name", "distance_km"))
+    return {"selection": "none", **empty, "reason": reason, "alternatives": []}
+
+
+def _ranked(
+    selection: str, desks: Sequence[HospitalDesk], distances: Sequence[float | None]
+) -> dict[str, Any]:
+    options = [
+        {"desk_id": desk.desk_id, "desk_name": desk.name, "distance_km": km}
+        for desk, km in zip(desks, distances, strict=True)
+    ]
+    return {"selection": selection, "reason": None, "alternatives": options[1:], **options[0]}
+
+
+def _by_landmark(desks: Sequence[HospitalDesk], landmark: str) -> dict[str, Any]:
+    """A landmark is not a coordinate, so this desk is never described as nearest."""
+
+    def covers(desk: HospitalDesk) -> bool:
+        areas = (re.escape(area.casefold()) for area in desk.coverage)
+        return any(re.search(rf"\b{area}\b", landmark.casefold()) for area in areas)
+
+    found = sorted((desk for desk in desks if covers(desk)), key=lambda desk: desk.desk_id)
+    if not found:
+        return _nobody("no_coverage_desk")
+    return _ranked("configured_coverage", found, [None] * len(found))
+
+
+def _by_distance(desks: Sequence[HospitalDesk], lat: float, lon: float) -> dict[str, Any]:
+    near = sorted(
+        ((distance_km(lat, lon, desk.latitude, desk.longitude), desk) for desk in desks),
+        key=lambda pair: (round(pair[0], 3), pair[1].desk_id),
+    )
+    near = [pair for pair in near if pair[0] <= MAX_RANGE_KM]
+    if not near:
+        return _nobody("no_desk_in_range")
+    return _ranked("nearest", [desk for _, desk in near], [round(km, 1) for km, _ in near])
+
+
+def choose(
+    desks: Sequence[HospitalDesk], location: Mapping[str, Any], disputed: bool = False
+) -> dict[str, Any]:
     """Pick one desk, or explain why a coordinator must."""
-    def none(reason):
-        return dict(selection="none", desk_id=None, desk_name=None, distance_km=None,
-                    reason=reason, alternatives=[])
-
+    usable = [desk for desk in desks if eligible(desk)]
+    age = location.get("age_at_trigger_s")
     if disputed:
-        return none("location_disputed")
-    usable = [d for d in desks if eligible(d)]
+        return _nobody("location_disputed")
     if location["status"] == "landmark_only":
-        name = location["landmark"].casefold()
-        found = sorted((d for d in usable if any(re.search(rf"\b{re.escape(c.casefold())}\b", name)
-                                                  for c in d.coverage)), key=lambda d: d.desk_id)
-        if not found:
-            return none("no_coverage_desk")
-        # A landmark is not a coordinate, so this desk is never described as nearest.
-        return dict(selection="configured_coverage", desk_id=found[0].desk_id, desk_name=found[0].name,
-                    distance_km=None, reason=None, alternatives=[
-                        dict(desk_id=d.desk_id, desk_name=d.name, distance_km=None) for d in found[1:]])
+        return _by_landmark(usable, location["landmark"])
     if location["status"] != "fix":
-        return none("location_missing")
+        return _nobody("location_missing")
     if location["accuracy_m"] > MAX_ACCURACY_M:
-        return none("location_inaccurate")
-    if location["age_at_trigger_s"] is None or location["age_at_trigger_s"] > MAX_AGE_S:
-        return none("location_stale")
-    ranked = sorted((round(distance_km(location["latitude"], location["longitude"], d.latitude, d.longitude), 3),
-                     d.desk_id, d.name) for d in usable)
-    ranked = [row for row in ranked if row[0] <= MAX_RANGE_KM]
-    if not ranked:
-        return none("no_desk_in_range")
-    options = [dict(desk_id=i, desk_name=n, distance_km=round(km, 1)) for km, i, n in ranked]
-    return dict(selection="nearest", reason=None, alternatives=options[1:], **options[0])
+        return _nobody("location_inaccurate")
+    if age is None or age > MAX_AGE_S:
+        return _nobody("location_stale")
+    return _by_distance(usable, location["latitude"], location["longitude"])
 
 
-def side(text):
+def side(text: str | None) -> str | None:
+    """Which way along the road these words point, or None when they do not say."""
     words = set(re.findall(r"[a-z]+", (text or "").casefold()))
     found = [key for key, places in SIDES.items() if words & set(places)]
     return found[0] if len(found) == 1 else None
 
 
-def road(text):
+def road(text: str | None) -> str | None:
     return re.sub(r"[^A-Z0-9]", "", (text or "").upper()) or None
 
 
-def compare(journey, heard):
+def compare(
+    journey: Mapping[str, Any] | None, heard: Mapping[str, Any] | None
+) -> tuple[str | None, str | None]:
     """Return (result, conflicting field). Unrecognised words are never treated as a match."""
     if not journey or not heard:
         return None, None
     checks = []
-    for field, normal in (("road", road), ("travel_direction", side)):
-        key = "direction" if field == "travel_direction" else field
+    for field, key, normal in (("road", "road", road), ("travel_direction", "direction", side)):
         if not heard.get(key):
             continue
         ours, theirs = normal(journey[field]["value"]), normal(heard[key])
-        if not ours or not theirs:
-            checks.append(None)
-        elif ours != theirs:
+        if ours and theirs and ours != theirs:
             return "conflict", field
-        else:
-            checks.append(True)
-    return ("matched", None) if checks and all(checks) else ("unverified", None)
+        checks.append(bool(ours and theirs))
+    return ("matched" if checks and all(checks) else "unverified"), None

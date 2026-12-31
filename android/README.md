@@ -1,4 +1,4 @@
-# TARAQ v4.0 · Stage 2
+# TARAQ Guardian · the car app
 
 Native Kotlin and Jetpack Compose training APK for a parked Android Automotive OS emulator. No real emergency response. Live drill calls and SMS are possible only on an explicitly configured server. See the root README for current instructions. Manual SOS and simulated impacts exercise the local FastAPI service only. Use fictional data. Keep the active app in the foreground.
 
@@ -8,16 +8,16 @@ On the original development PC the AAOS test device is already configured. Start
 
 Use JDK 21, SDK Platform 35, Android SDK Build Tools 35, platform-tools and a running AAOS emulator. The Gradle 8.14.3 wrapper downloads build dependencies on the first run. Set JAVA_HOME and ANDROID_HOME to the installed JDK and SDK. Use a landscape automotive device. For the API 35 emulator, host GPU rendering with Vulkan disabled worked best on the development PC.
 
-1. In the TARAQ root start the Stage 1 backend with `python run.py` and leave it running on 127.0.0.1 port 8040. See the parent README for Python dependencies.
+1. In the TARAQ root start the server with `python run.py` and leave it running on 127.0.0.1 port 8040. See the parent README for Python dependencies.
 2. In another PowerShell terminal in this android folder run the commands below. Substitute the serial from the device list.
 
 ~~~powershell
-.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:assembleDrill
 & "$env:ANDROID_HOME\platform-tools\adb.exe" devices
 .\install.ps1 -Serial emulator-5576
 ~~~
 
-The installer targets a virtual automotive device, installs the debug build, reverses port 8040 and places only the local vehicle identity into the driver's private app directory via run-as. No provider key or role token is compiled into the package. Repeat pairing after a device reset, server token change or loss of the ADB tunnel. A standalone APK opens unpaired. The server health check describes reachability only. A confirmed case read establishes a connected incident.
+The installer targets a virtual automotive device, installs the drill build, reverses port 8040 and places only the local vehicle identity into the driver's private app directory via run-as. No provider key or role token is compiled into the package. Repeat pairing after a device reset, server token change or loss of the ADB tunnel. A standalone APK opens unpaired. The server health check describes reachability only. A confirmed case read establishes a connected incident.
 
 ## Exercise
 
@@ -27,7 +27,7 @@ The installer targets a virtual automotive device, installs the debug build, rev
 
 ~~~powershell
 python coordinator.py list
-python coordinator.py accept CASE_ID
+python coordinator.py accept CASE_ID --name "Your name"
 python coordinator.py close CASE_ID
 ~~~
 
@@ -36,4 +36,4 @@ python coordinator.py close CASE_ID
 
 ## Structure
 
-MainActivity.kt contains Compose screens. Instrument.kt draws the car, lights and countdown with Compose Canvas. Guardian.kt coordinates state, timers, audio and recovery. Incident.kt defines the Room session and service adapter. Only loopback cleartext traffic is permitted for the local training tunnel. No production vehicle permissions, automatic crash sensing, background operation or road-use approval are implied.
+MainActivity.kt contains the Compose screens and Instrument.kt the colours, icons and countdown clock. IncidentCore.kt holds one incident from the impact to its end: countdown, delivery that survives failures, and spoken updates. It reaches the outside only through the interfaces in Ports.kt, so it is tested without a car. Guardian.kt connects it to this car: Service.kt (server), Session.kt (saved incident), Locator.kt and Journey.kt (position and direction), Prompts.kt (sound) and Simulator.kt (made-up signals). Only loopback cleartext traffic is permitted for the local training tunnel. No production vehicle permissions, automatic crash sensing, background operation or road-use approval are implied.

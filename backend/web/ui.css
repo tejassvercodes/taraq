@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--ink:#f5f5f7;--sub:#b6b7bf;--line:#393b40;--paper:#1d1e21;--bg:#101113;--accent:#73daca;--warn:#ffd494;--field:#16181b;--edge:#646970;--selected:#153e39;--on:#102825;font:16px system-ui,sans-serif}
+:root{color-scheme:dark;--ink:#f5f5f7;--sub:#b6b7bf;--line:#393b40;--paper:#1d1e21;--bg:#101113;--accent:#73daca;--warn:#ffd494;--field:#16181b;--edge:#7a8087;--map:#23272a;--road:#7d8c96;--desk:#b3d0e3;--chosen:#ffcb7d;--selected:#153e39;--on:#102825;font:16px system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink)}
 .bar{background:var(--paper);color:white;display:flex;align-items:center;gap:1rem;padding:1rem max(1.2rem,4vw);min-height:64px}
@@ -26,9 +26,12 @@ form.login,.form-row{display:flex;align-items:end;flex-wrap:wrap;gap:.65rem}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem;margin:1rem 0 0}
 .facts div{background:var(--field);padding:.8rem;border-radius:7px}dt{font-size:.82rem}dd{margin:.3rem 0 0;font-weight:700;overflow-wrap:anywhere}
 .notice{background:#36291b;color:var(--warn);border:1px solid #805c32;padding:.7rem .9rem;border-radius:7px}
-canvas{width:100%;display:block;background:#23272a;border-radius:7px}#timeline{margin:0;padding-left:1.5rem}
+canvas{width:100%;display:block;background:var(--map);border-radius:7px}#timeline{margin:0;padding-left:1.5rem}
 #timeline li{border-bottom:1px solid var(--line);padding:.6rem .15rem}#timeline li:last-child{border:0}
-.inbox{max-width:42rem}.inbox h1{margin-bottom:1rem}.inbox .panel{margin-top:1rem}
+.overdue{margin:0 0 1rem;font-weight:700;font-size:1.05rem}.incident.late{border-color:var(--warn);color:var(--warn)}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h2:focus{outline:none}.tools{display:flex;gap:.5rem;flex-wrap:wrap}
+.deadline{margin:0 0 .4rem;font-weight:700}.deadline.late{color:var(--warn)}
 [hidden]{display:none!important}@media(max-width:770px){.layout{grid-template-columns:1fr}.intro{align-items:start}.queue .split{flex-wrap:wrap}}
 
 a{color:var(--accent)}

@@ -17,6 +17,8 @@ import androidx.compose.ui.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.res.vectorResource
 import java.time.LocalTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,8 +33,8 @@ class MainActivity: ComponentActivity() {
         if(checkSelfPermission(ACCESS_COARSE_LOCATION)==PERMISSION_GRANTED) vm.locate()
         else vm.stopLocation()
     }
-    override fun onStart() { super.onStart(); refreshGps() }
-    override fun onStop() { vm.stopLocation(); vm.stopSound(); super.onStop() }
+    override fun onStart() { super.onStart(); vm.setVisible(true); refreshGps() }
+    override fun onStop() { vm.setVisible(false); vm.stopLocation(); vm.stopSound(); super.onStop() }
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -59,7 +61,7 @@ class MainActivity: ComponentActivity() {
                             if(vm.settings) Settings(vm,ask,mode,margin,compact) {
                                 mode=it
                                 prefs.edit().putString("mode",it).apply()
-                            } else if(vm.loaded) Dashboard(vm,compact,margin)
+                            } else if(vm.state.loaded) Dashboard(vm,compact,margin)
                             else Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally) {
                                 Text("Restoring session…",fontSize=28.sp,fontWeight=FontWeight.SemiBold)
                                 Text("Checking saved activity before enabling controls.",fontSize=19.sp,color=colors.onSurfaceVariant,modifier=Modifier.padding(top=12.dp))
@@ -78,6 +80,10 @@ internal fun nightMode(mode:String,hour:Int) = when(mode) {
     else -> hour !in 6..17
 }
 
+private fun Snapshot.ContactText.sentTo() = runCatching {
+    " · "+masked+" · "+OffsetDateTime.parse(at).atZoneSameInstant(ZoneId.of("Asia/Kolkata")).toLocalTime().withNano(0)+" IST"
+}.getOrDefault("")
+
 @Composable
 private fun Toolbar(vm:Guardian,compact:Boolean,margin:Dp) {
     Row(Modifier.fillMaxWidth().height(if(compact) 56.dp else 68.dp)
@@ -85,7 +91,7 @@ private fun Toolbar(vm:Guardian,compact:Boolean,margin:Dp) {
         
         Text("TARAQ · TRAINING DRILL",color=colors.onBackground,fontSize=25.sp,letterSpacing=(-.5).sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.weight(1f))
-        if(vm.session==null && vm.loaded) {
+        if(vm.session==null && vm.state.loaded) {
             TextButton(onClick={vm.settings=!vm.settings},modifier=Modifier.height(56.dp),shape=controlShape) {
                 Symbol(if(vm.settings) Glyph.BACK else Glyph.GEAR,26.dp)
                 Spacer(Modifier.width(12.dp))
@@ -98,14 +104,17 @@ private fun Toolbar(vm:Guardian,compact:Boolean,margin:Dp) {
 
 @Composable
 private fun ServiceLine(vm:Guardian,compact:Boolean) {
-    val available=vm.connection in listOf("Connected","Reachable")
-    val status=when(vm.connection){
-        "Reachable" -> "Service available"
-        "Connected" -> if(vm.online) "Service connected" else "Checking service…"
-        "Checking" -> "Checking service…"
-        "Pair device" -> "Device not paired"
-        "Offline" -> "Service offline"
-        else -> vm.connection
+    val link=vm.state.link
+    val available=link==Link.CONNECTED || link==Link.REACHABLE
+    val status=when(link){
+        Link.REACHABLE -> "Service available"
+        Link.CONNECTED -> if(vm.online) "Service connected" else "Checking service…"
+        Link.CHECKING -> "Checking service…"
+        Link.UNPAIRED -> "Device not paired"
+        Link.OFFLINE -> "Service offline"
+        Link.UNAVAILABLE -> "Service unavailable"
+        Link.CHECK_PAIRING -> "Check pairing"
+        Link.REVIEW -> "Review required"
     }
     Row(verticalAlignment=Alignment.CenterVertically) {
         Symbol(if(available)Glyph.SHIELD else Glyph.OFFLINE,if(compact)24.dp else 31.dp)
@@ -117,7 +126,7 @@ private fun ServiceLine(vm:Guardian,compact:Boolean) {
 @Composable
 private fun ColumnScope.Dashboard(vm:Guardian,compact:Boolean,margin:Dp) {
     val s=vm.session
-    val ticking=vm.remaining>0 && s!=null
+    val ticking=vm.state.counting && s!=null
     val done=s?.phase in listOf("closed","cancelled")
     val cancel=s?.choice=="cancel_confirmed"
     val title=when {
@@ -131,8 +140,8 @@ private fun ColumnScope.Dashboard(vm:Guardian,compact:Boolean,margin:Dp) {
         else -> "Alert active"
     }
     val description=when {
-        s==null && vm.connection=="Pair device" -> "Pair this device to connect to the response service."
-        s==null && vm.connection=="Offline" -> "Alerts will wait on this device.\nReconnect the local service to send."
+        s==null && vm.state.link==Link.UNPAIRED -> "Pair this device to connect to the response service."
+        s==null && vm.state.link==Link.OFFLINE -> "Alerts will wait on this device.\nReconnect the local service to send."
         s==null && vm.vehicleLine.isNotEmpty() -> vm.vehicleLine
         s==null -> "Review your location and connection status."
         done -> "No further actions are scheduled."
@@ -141,6 +150,7 @@ private fun ColumnScope.Dashboard(vm:Guardian,compact:Boolean,margin:Dp) {
         ticking -> "Are you okay? The training alert activates when the timer ends."
         !vm.online -> "Delivery unconfirmed. Retrying the same incident."
         s.assignment=="cancelled" -> "The assignment was cancelled. A replacement is unconfirmed."
+        s.assignment=="stale" -> "Unit not reconfirmed. Do not assume help is on the way."
         s.assignment=="verified" -> "A unit has been assigned. Arrival time is unknown."
         s.disputed -> "Travel direction or location needs checking.\nA coordinator will review it."
         else -> "Emergency response is simulated. Contact notifications are shown separately."
@@ -204,7 +214,7 @@ private fun Overview(vm:Guardian,title:String,description:String,ticking:Boolean
                 vm.session==null -> "Location and travel direction are shared according to your settings."
                 ticking -> "Choose I’m Safe to cancel, or Help Now to skip the wait."
                 done -> "You can return to standby when you’re ready."
-                else -> "Incident "+vm.session!!.id.take(8).uppercase()+if(!vm.online) " · Status may be stale" else " · Approach: "+vm.approach
+                else -> "Incident "+vm.session!!.id.take(8).uppercase()+if(!vm.online) " · Status may be stale" else " · Approach: "+vm.state.latest?.approach.orEmpty().ifEmpty { "unknown" }
             },fontSize=17.sp,lineHeight=23.sp,color=colors.onSurfaceVariant,modifier=Modifier.padding(top=16.dp))
         }
     }
@@ -230,24 +240,25 @@ private fun Readiness(vm:Guardian,ticking:Boolean,done:Boolean,modifier:Modifier
                     "blocked" -> "Awaiting desk selection"
                     else -> s.call.replace('_',' ').replaceFirstChar { it.uppercase() }+if(s.desk.isBlank()) "" else " · "+s.desk
                 })
-                val reply=when(vm.voiceReply) {
+                val reply=when(vm.state.latest?.voiceReply) {
                     "accepted" -> "Request accepted · dispatch unconfirmed"
                     "declined" -> "Request declined"
                     "dispatched" -> "Unit dispatched · reported by phone"
                     else -> ""
                 }
-                Detail(Glyph.SHIELD,"Ambulance"+vm.unitLabel,if(active && s.assignment=="unconfirmed" && reply.isNotEmpty()) reply else s.assignment.replace('_',' ').ifBlank { "Unconfirmed" }.replaceFirstChar { it.uppercase() },false)
-                if (vm.contactSms.isBlank()) Detail(Glyph.PEOPLE,"Trusted contact SMS","Status unavailable") else {
+                Detail(Glyph.SHIELD,"Ambulance"+vm.state.latest?.unit.orEmpty().let { if(it.isEmpty()) "" else " · "+it.take(16) },if(active && s.assignment=="unconfirmed" && reply.isNotEmpty()) reply else if(s.assignment=="stale") "Not reconfirmed" else s.assignment.replace('_',' ').ifBlank { "Unconfirmed" }.replaceFirstChar { it.uppercase() },false)
+                val text=vm.state.latest?.text
+                if (text==null || text.status.isEmpty()) Detail(Glyph.PEOPLE,"Trusted contact SMS","Status unavailable") else {
                     HorizontalDivider(color=colors.outlineVariant)
-                    Detail(Glyph.PEOPLE,"Trusted contact SMS"+vm.smsMeta,vm.contactSms.replace('_',' ')+
-                        if(vm.smsNote.isBlank())"" else " · "+vm.smsNote,false)
+                    Detail(Glyph.PEOPLE,"Trusted contact SMS"+text.sentTo(),text.status.replace('_',' ').replaceFirstChar { it.uppercase() }+
+                        if(text.reason.isBlank())"" else " · "+text.reason,false)
                     if(active && vm.consent) TextButton(onClick={vm.withdrawSms()}){Text("Stop further SMS")}
                 }
                 if(!vm.online && !done) Text("Last known status. Reconnecting does not confirm assistance.",fontSize=16.sp,lineHeight=22.sp,color=colors.onSurfaceVariant,modifier=Modifier.padding(top=14.dp))
             } else {
                 var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(Unit) { while(true){delay(1000);now=System.currentTimeMillis()} }
-                val fix=vm.fix?.takeIf { now-it.time in 0..60000L && it.hasAccuracy() }
+                val fix=vm.scene?.takeIf { now-it.time in 0..60000L }
                 Detail(Glyph.PIN,"Location",if(fix==null)"Unavailable" else "GPS ±"+fix.accuracy.toInt()+" m")
                 Detail(if(vm.audio)Glyph.AUDIO else Glyph.MUTE,"Voice prompts",if(vm.audio)"On" else "Off")
                 Detail(Glyph.PEOPLE,"Test contact",if(vm.contact.isBlank())"Not set" else "Saved locally",false)

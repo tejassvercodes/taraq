@@ -29,7 +29,7 @@ Only after separate approval for a billable text, set LIVE_SMS true locally. Kee
 
     python tools/test_communications.py fast2sms --emulator emulator-5576 --send
 
-Turn LIVE_SMS off again before any unapproved run. For authorised automation start the updated backend only with explicit approval via .\Start-Taraq.ps1 live. This uses .env with preflight and typed confirmation and can automatically send on activation, dispatcher assignment and its cancellation. The phone gateway is disabled under this policy. No gateway app is required. The former separately launched backend does not gain these changes automatically.
+Turn LIVE_SMS off again before any unapproved run. For authorised automation start the updated backend only with explicit approval via .\Start-Taraq.ps1 live. This uses .env with preflight and typed confirmation and can automatically send on activation, dispatcher assignment and its cancellation..
 
 ## Outbox and privacy
 

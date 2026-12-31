@@ -1,0 +1,10 @@
+{
+  "impact": "Possible crash detected. Training alert in 35 seconds.",
+  "checkin": "Are you okay? Tap I'm Safe, or Help Now.",
+  "warning": "Ten seconds left.",
+  "finalfive": ["Five", "Four", "Three", "Two", "One"],
+  "requested": "Trying to send the training alert.",
+  "assigned": "The unit has been assigned. Arrival time is unknown.",
+  "revoked": "The assignment was cancelled. Replacement is unconfirmed.",
+  "stale": "The unit has not been reconfirmed. Do not assume help is on the way."
+}

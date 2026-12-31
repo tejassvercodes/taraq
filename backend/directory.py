@@ -1,7 +1,9 @@
-"""Fictional participating desks. Stage 3 adds eligibility and distance selection."""
+"""The fictional hospital desks that take part in the drill."""
+
 import json
 from pathlib import Path
 from typing import Literal
+
 from pydantic import Field, TypeAdapter
 
 from .models import ID, Record, Text
@@ -21,8 +23,8 @@ class HospitalDesk(Record):
     coverage: list[Text] = Field(default_factory=list)
 
 
-def load_desks(file=FILE):
-    desks = TypeAdapter(list[HospitalDesk]).validate_python(json.loads(Path(file).read_text(encoding="utf8")))
+def load_desks(file: Path = FILE) -> list[HospitalDesk]:
+    desks = TypeAdapter(list[HospitalDesk]).validate_python(json.loads(file.read_text(encoding="utf8")))
     if len({desk.desk_id for desk in desks}) != len(desks):
         raise ValueError("Desk IDs must be unique")
     return desks

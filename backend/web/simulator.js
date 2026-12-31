@@ -372,6 +372,11 @@ async function loadView(){
 }
 function refresh3d(){
   if(effect?.revision!==revision)effect=null;
+  const g=$("airbag").checked||$("rollover").checked?" Severe impact signal set.":"";
+  const scene=`Driving view, ${$("live").textContent} km/h on ${$("route").value} route. Impact set to ${$("g").value} g from the ${
+    sideButtons.find(b=>b.getAttribute("aria-pressed")==="true")?.textContent.toLowerCase()}.${g}${
+    effect?" Impact sent.":""} In Top camera use arrow keys to move.`;
+  if(host.getAttribute("aria-label")!==scene)host.setAttribute("aria-label",scene);
   if(!active)return;
   try{
     const camera=$("camera").value;
@@ -393,7 +398,6 @@ $("presets").addEventListener("click",refresh3d);
 $("lightMode").onclick=()=>{
   const button=$("lightMode"),night=button.getAttribute("aria-pressed")!=="true";
   button.setAttribute("aria-pressed",String(night));
-  button.textContent=night?"Night":"Dusk";
   refresh3d();
 };
 host.onclick=e=>{
@@ -403,7 +407,6 @@ host.onclick=e=>{
   if(point)manualPoint(...xy(point));
 };
 host.tabIndex=0;
-host.setAttribute("aria-label","Driving view. In Top camera click to place or use arrow keys.");
 host.onkeydown=e=>{if($("camera").value==="Top")canvas.onkeydown(e)};
 new ResizeObserver(()=>{if(active)try{view.resize()}catch{fallback()}}).observe(host);
 reduced.addEventListener("change",refresh3d);

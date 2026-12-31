@@ -1,30 +1,38 @@
+"""Where private local files live, and one access token per role."""
+
 import json
-import os
 import secrets
+from contextlib import suppress
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / ".local"
-ROLES = ("vehicle", "coordinator", "dispatcher", "hospital", "intake", "voice", "supervisor", "simulator", "gateway")
+ROLES = ("vehicle", "coordinator", "dispatcher", "hospital", "intake", "voice", "supervisor", "simulator")
 
 
-def credentials():
+def contact_key() -> bytes:
+    """Mixed into every contact digest. Without it, a digest could be reversed by trying all numbers."""
+    ROOT.mkdir(exist_ok=True)
+    file = ROOT / "contact.key"
+    with suppress(FileExistsError), file.open("x", encoding="ascii") as new:
+        new.write(secrets.token_hex(32))
+    key = bytes.fromhex(file.read_text(encoding="ascii"))
+    if len(key) != 32:
+        raise ValueError("Invalid contact key")
+    return key
+
+
+def credentials() -> dict[str, str]:
+    """Load the tokens, or make them on the first run. Tokens of roles that no longer exist are ignored."""
     ROOT.mkdir(exist_ok=True)
     file = ROOT / "tokens.json"
-    if not file.exists():
-        with file.open("x", encoding="utf8") as out:
-            json.dump({role: secrets.token_urlsafe(32) for role in ROLES}, out, indent=2)
-    keys = json.loads(file.read_text(encoding="utf8"))
-    if set(keys) == set(ROLES[:-2]):
-        keys.update({r: secrets.token_urlsafe(32) for r in ROLES[-2:]})
-        file.write_text(json.dumps(keys, indent=2))
-    if set(keys) != set(ROLES) or len(set(keys.values())) != len(ROLES) or not all(keys.values()):
+    saved = json.loads(file.read_text(encoding="utf8")) if file.exists() else {}
+    if "simulator" not in saved:
+        for role in ROLES:
+            saved.setdefault(role, secrets.token_urlsafe(32))
+        file.write_text(json.dumps(saved, indent=2), encoding="utf8")
+    keys = {role: saved.get(role) for role in ROLES}
+    if not all(isinstance(key, str) and key for key in keys.values()) or len(set(keys.values())) != len(
+        ROLES
+    ):
         raise ValueError("Invalid local test identities")
-    return keys
-
-
-def voice_status():
-    names = ("SARVAM_API_KEY", "SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID",
-             "SARVAM_AGENT_ID", "SARVAM_CONNECTION_ID")
-    return {"adapter": "simulated", "live_calls": False,
-            "credentials_verified": False,
-            "missing_environment": [key for key in names if not os.getenv(key)]}
+    return {role: str(key) for role, key in keys.items()}

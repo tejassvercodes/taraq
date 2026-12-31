@@ -11,12 +11,17 @@ $features = Invoke-TaraqAdb shell pm list features
 if ($features -notcontains 'feature:android.hardware.type.automotive') { throw 'Use an AAOS virtual device' }
 $tokens = Join-Path $PSScriptRoot '..\.local\tokens.json'
 $vehicle = (Get-Content -LiteralPath $tokens -Raw | ConvertFrom-Json).vehicle
-if (!$vehicle) { throw 'Start the local server first.' }
-$apk = Join-Path $PSScriptRoot 'app\build\outputs\apk\debug\app-debug.apk'
+$contact = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\.local\contact.key') -Raw).Trim()
+if (!$vehicle -or !$contact) { throw 'Start the local server first.' }
+$apk = Join-Path $PSScriptRoot 'app\build\outputs\apk\drill\app-drill.apk'
 Invoke-TaraqAdb install -r $apk
 Invoke-TaraqAdb reverse tcp:8040 "tcp:$Port"
 $id = (Invoke-TaraqAdb shell am get-current-user).Trim()
 if ($id -notmatch '^[0-9]+$') { throw 'No active driver' }
-$vehicle | & $adb -s $Serial shell "run-as dev.taraq.guardian --user $id sh -c 'mkdir -p files && cat > files/vehicle.token'"
-if ($LASTEXITCODE -ne 0) { throw 'Unable to pair test driver' }
+function Send-Private([string]$Value, [string]$Name) {
+    $Value | & $adb -s $Serial shell "run-as dev.taraq.guardian --user $id sh -c 'mkdir -p files && cat > files/$Name'"
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to pair test driver' }
+}
+Send-Private $vehicle 'vehicle.token'
+Send-Private $contact 'contact.key'
 Invoke-TaraqAdb shell am start -W -n dev.taraq.guardian/.MainActivity

@@ -1,5 +1,20 @@
 # TARAQ 4.0 results · TRAINING DRILL
 
+## After the submission · 31 December 2026
+
+These are automated tests of the current code. It has not been run on an emulator or in a live drill. Everything below this section describes the version submitted on 20 December 2026.
+
+| Test | Result |
+|---|---|
+| Server tests, with providers mocked | 303 passed |
+| Lines and branches of the server covered | 97% |
+| Car tests, without an emulator | 43 passed |
+| Web page logic | 12 passed |
+| Browser tests: a full drill, typing kept during updates, sign-out, page checks for accessibility, 320 px width | 15 passed |
+| Safety limits removed one at a time | 18 of 18 noticed (15 server, 3 car) |
+
+What changed: a confirmed unit must be reconfirmed or the car and desks are told it is no longer certain. An incident has a named owner and an overdue alarm. Sessions, request limits and page protections were added. The server and car code were split into smaller parts. The local phone inbox and USB gateway were removed. The car screens were not redesigned, and large text, screen readers and other languages have not been tested there.
+
 ## Live drills · 19 and 20 December 2026
 
 Counted from the local live database. Crash signals were simulated and the dispatcher was a consenting role-player.

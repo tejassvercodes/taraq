@@ -1,103 +1,152 @@
-"""Non-sending local readiness check. No provider clients are called."""
-import argparse, hashlib, os, socket, sqlite3, subprocess
-from pathlib import Path
-from xml.etree import ElementTree as ET
+"""Checks that this computer is ready for a drill. It never contacts a provider and sends nothing."""
+
+import argparse
+import hashlib
+import os
+import socket
+import sqlite3
+import subprocess
+from collections.abc import Callable, Mapping
+from xml.etree import ElementTree
+
 from dotenv import load_dotenv
-from backend.config import ROOT, credentials
+
+from backend import allowance
+from backend.config import ROOT, contact_key, credentials
 from backend.settings import Settings
-from backend.communications import contact_digest
 from backend.store import Store
-from backend.delivery import quota_used
+from tools.car import Car, is_on, text
 
-BASE=ROOT.parent
-APK=BASE/"android/app/build/outputs/apk/debug/app-debug.apk"
-PACKAGE="dev.taraq.guardian"
-ADB=Path(os.getenv("ANDROID_HOME") or Path.home()/"AppData/Local/Android/Sdk")/"platform-tools/adb.exe"
+BASE = ROOT.parent
+APK = BASE / "android/app/build/outputs/apk/drill/app-drill.apk"
+BUILD = "Build :app:assembleDrill and run simulate to install and pair"
+PROBLEMS = (OSError, ValueError, IndexError, subprocess.SubprocessError, ElementTree.ParseError)
 
 
-def check(serial,port=8040,live=False):
-    errors=[]
-    def report(name,ok,fix="",required=True):
-        label="NOT CHECKED" if ok is None else ("PASS" if ok else "FAIL")
-        print(label,name,("- "+fix) if ok is not True else "")
-        if required and ok is not True:errors.append(name)
+class Report:
+    def __init__(self) -> None:
+        self.failed: list[str] = []
+
+    def add(self, name: str, ok: bool | None, fix: str = "", required: bool = True) -> bool:
+        """None means the check could not be made. That is never shown as a pass."""
+        label = "NOT CHECKED" if ok is None else "PASS" if ok else "FAIL"
+        print(label, name, "" if ok else "- " + fix)
+        if required and not ok:
+            self.failed.append(name)
+        return bool(ok)
+
+
+def port_is_free(port: int) -> bool:
     with socket.socket() as sock:
         try:
-            sock.bind(("127.0.0.1",port))
+            sock.bind(("127.0.0.1", port))
         except OSError:
-            report(f"Port {port}",False,"Already in use or unavailable. Release it yourself.")
             return False
-    report(f"Port {port}",True)
-    load_dotenv(BASE/".env",override=True,interpolate=False)
-    try:
-        cfg=Settings()
-    except ValueError as exc:
-        report("Settings",False,"Check "+str(exc) if all(not c.isdigit() for c in str(exc)) else "Check provider settings")
-        return False
-    print("Configured live services: calls", "ON" if cfg.calls else "OFF", "SMS","ON" if cfg.sms else "OFF")
-    report("Live services requested",cfg.calls or cfg.sms,"Set the required LIVE switches only after approval",live)
-    for key in "DISPATCHER_NUMBER APPROVED_RECIPIENTS DRILL_AGENT_CONFIRMED LIVE_CALLS".split():
-        ok=bool(os.getenv(key,"").strip()) if key not in ("LIVE_CALLS","DRILL_AGENT_CONFIRMED") else os.getenv(key,"").lower() in ("1","true")
-        report(key,ok,"Confirm dispatcher and published drill version before enabling",cfg.calls or not live)
-    report("Fast2SMS",cfg.sms and cfg.provider=="fast2sms","Configure the SMS provider and approval list",cfg.sms or not live)
-    try:
-        keys=credentials()
-        store=Store(ROOT/"exercise.sqlite")
-        with store.transaction(True) as db:
-            report("Live DB integrity",db.execute("PRAGMA quick_check").fetchone()[0]=="ok","Check database")
-            queued=db.execute("SELECT count(*) FROM outbox WHERE status='queued'").fetchone()[0]+db.execute("SELECT count(*) FROM jobs WHERE status='queued'").fetchone()[0]
-            report("No pending live jobs",queued==0,"Review old jobs before starting")
-            for kind,enabled in (("CALL",cfg.calls),("SMS",cfg.sms)):
-                used=quota_used(db,kind)
-                left=max(0,cfg.limits[kind+"_TOTAL"]-used)
-                report(f"{kind} remaining {left}",left>0 and cfg.limits[kind+"_PER_CASE"]>0,"No allowance",enabled)
-    except (OSError,ValueError,sqlite3.Error):
-        report("Database or identities",False,"Check .local permissions and database")
-        return False
-    def adb(*args):
-        return subprocess.run([str(ADB),"-s",serial,*args],capture_output=True,check=True,timeout=15).stdout
-    try:
-        local_emulator = serial.startswith("emulator-") or (
-            serial.startswith("127.0.0.1:") and serial.split(":")[1].isdigit()
-            and adb("shell","getprop","ro.kernel.qemu").strip() == b"1"
-        )
-        connected=local_emulator and b"android.hardware.type.automotive" in adb("shell","pm","list","features")
-    except (OSError,subprocess.SubprocessError):connected=False
-    report("AAOS emulator",connected,"Boot the AAOS emulator or select the correct serial")
-    def probe(name,fn,fix,needed=True):
-        try:result=fn() if connected else None
-        except Exception:result=None
-        report(name,result,fix,needed)
-    fix="Build :app:assembleDebug and run simulate to install and pair"
-    def private(path):
-        user=adb("shell","am","get-current-user").decode().strip()
-        return adb("shell","run-as",PACKAGE,"--user",user,"cat",path).strip()
-    def latest():
-        path=adb("shell","pm","path",PACKAGE).decode().splitlines()[0].split(":",1)[1]
-        installed=adb("shell","sha256sum",path).split()[0].decode()
-        sources=BASE/"android/app/src/main"
-        return APK.is_file() and APK.stat().st_mtime>=max(f.stat().st_mtime for f in sources.rglob("*") if f.is_file()) and installed==hashlib.sha256(APK.read_bytes()).hexdigest()
-    probe("APK matches local build",latest,fix)
-    probe("Vehicle pairing",lambda:private("files/vehicle.token").decode()==keys["vehicle"],fix)
-    try:prefs=ET.fromstring(private("shared_prefs/settings.xml")) if connected else None
-    except Exception:prefs=None
-    def approved():
-        number=prefs.findtext("./string[@name='number']","").strip()
-        return bool(prefs.findtext("./string[@name='contact']","").strip()) and contact_digest(number) in cfg.sms_numbers
-    probe("Approved saved contact",approved,"Match an approved private contact in car settings",cfg.sms)
-    for key,label in (("sms","SMS consent"),("journey","Direction sharing"),("audio","Sound prompts")):
-        def enabled():
-            el=prefs.find("./boolean[@name='"+key+"']")
-            return key=="audio" if el is None else el.get("value")=="true"
-        probe(label,enabled,"Check car settings with the contact's permission",key!="sms" or cfg.sms)
-    print("NOT CHECKED Agent variables, actual phone connection, balances and SMS approval require provider verification or a separately authorised live test.")
-    return not errors
+        return True
 
 
-if __name__=="__main__":
-    p=argparse.ArgumentParser()
-    p.add_argument("--serial",default="emulator-5576")
-    p.add_argument("--port",type=int,default=8040)
-    p.add_argument("--live",action="store_true")
-    a=p.parse_args()
-    raise SystemExit(0 if check(a.serial,a.port,a.live) else 1)
+def read_settings(report: Report, env: Mapping[str, str]) -> Settings | None:
+    try:
+        return Settings(env)
+    except ValueError as error:
+        # A message with a digit in it could contain part of a number, so it is not shown.
+        safe = not any(character.isdigit() for character in str(error))
+        report.add("Settings", False, f"Check {error}" if safe else "Check provider settings")
+        return None
+
+
+def check_services(report: Report, settings: Settings, env: Mapping[str, str], live: bool) -> None:
+    print("Configured live services:", f"calls {settings.calls}, texts {settings.sms}")
+    either = settings.calls or settings.sms
+    report.add("Live services requested", either, "Set the LIVE switches only after approval", live)
+    line = settings.calls or not live
+    for name in ("DISPATCHER_NUMBER", "APPROVED_RECIPIENTS"):
+        report.add(name, bool(env.get(name, "").strip()), "Name the approved dispatcher", line)
+    for name in ("DRILL_AGENT_CONFIRMED", "LIVE_CALLS"):
+        ok = env.get(name, "").lower() in ("1", "true")
+        report.add(name, ok, "Confirm the published drill version before enabling", line)
+    fix = "Configure the SMS provider and approval list"
+    report.add("Fast2SMS", settings.sms, fix, settings.sms or not live)
+
+
+def check_database(report: Report, settings: Settings) -> dict[str, str] | None:
+    try:
+        keys = credentials()
+        with Store(ROOT / "exercise.sqlite").transaction(True) as db:
+            sound = db.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+            report.add("Live DB integrity", sound, "Check database")
+            waiting = "SELECT (SELECT count(*) FROM outbox WHERE status='queued')"
+            waiting += " + (SELECT count(*) FROM jobs WHERE status='queued')"
+            idle = db.execute(waiting).fetchone()[0] == 0
+            report.add("No pending live jobs", idle, "Review old jobs before starting")
+            for channel, enabled in (("CALL", settings.calls), ("SMS", settings.sms)):
+                left = max(0, settings.limits[channel + "_TOTAL"] - allowance.used(db, channel))
+                usable = left > 0 and settings.limits[channel + "_PER_CASE"] > 0
+                report.add(f"{channel} remaining {left}", usable, "No allowance", enabled)
+        return keys
+    except (OSError, ValueError, sqlite3.Error):
+        report.add("Database or identities", False, "Check .local permissions and database")
+        return None
+
+
+def is_latest_build(car: Car) -> bool:
+    sources = (file for file in (BASE / "android/app/src/main").rglob("*") if file.is_file())
+    if not APK.is_file() or APK.stat().st_mtime < max(file.stat().st_mtime for file in sources):
+        return False
+    return car.installed_digest() == hashlib.sha256(APK.read_bytes()).hexdigest()
+
+
+def check_car(report: Report, settings: Settings, serial: str, vehicle_key: str) -> None:
+    try:
+        car = Car(serial)
+        connected = car.is_emulator()
+    except ValueError:
+        connected = False
+    report.add("AAOS emulator", connected, "Boot the AAOS emulator or select the correct serial")
+
+    def probe(name: str, look: Callable[[], bool], fix: str, required: bool = True) -> None:
+        try:
+            found = look() if connected else None
+        except PROBLEMS:
+            found = None
+        report.add(name, found, fix, required)
+
+    def approved() -> bool:
+        saved = car.settings()
+        return bool(text(saved, "contact")) and text(saved, "number") in settings.sms_numbers.values()
+
+    probe("APK matches local build", lambda: is_latest_build(car), BUILD)
+    probe("Vehicle pairing", lambda: car.private("files/vehicle.token") == vehicle_key, BUILD)
+    probe("Contact key", lambda: car.private("files/contact.key") == contact_key().hex(), BUILD)
+    ask = "Check car settings with the contact's permission"
+    probe("Approved saved contact", approved, "Match an approved private contact in the car", settings.sms)
+    probe("SMS consent", lambda: is_on(car.settings(), "sms"), ask, settings.sms)
+    probe("Direction sharing", lambda: is_on(car.settings(), "journey"), ask)
+    probe("Sound prompts", lambda: is_on(car.settings(), "audio", default=True), ask)
+
+
+def check(serial: str, port: int = 8040, live: bool = False) -> bool:
+    report = Report()
+    if not report.add(f"Port {port}", port_is_free(port), "Already in use. Release it yourself."):
+        return False
+    load_dotenv(BASE / ".env", override=True, interpolate=False)
+    settings = read_settings(report, os.environ)
+    if not settings:
+        return False
+    check_services(report, settings, os.environ, live)
+    keys = check_database(report, settings)
+    if not keys:
+        return False
+    check_car(report, settings, serial, keys["vehicle"])
+    print("NOT CHECKED Agent variables, the phone connection, balances and SMS approval.")
+    print("Those need the provider's own site or a separately authorised live test.")
+    return not report.failed
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serial", default="emulator-5576")
+    parser.add_argument("--port", type=int, default=8040)
+    parser.add_argument("--live", action="store_true")
+    args = parser.parse_args()
+    raise SystemExit(0 if check(args.serial, args.port, args.live) else 1)

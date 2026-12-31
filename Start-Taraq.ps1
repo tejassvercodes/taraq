@@ -26,13 +26,13 @@ if($Phone){
     if($LASTEXITCODE){throw "USB phone not paired. Omit -Phone for laptop fallback."}
     Write-Host "Open http://127.0.0.1:8040/dispatcher on the phone."
 }
-python -c "from backend.config import credentials; credentials()"
+python -c "from backend.config import contact_key, credentials; credentials(); contact_key()"
 if($LASTEXITCODE){throw "Cannot load local identities"}
 if($Mode -eq "simulate"){
-    if(!(Test-Path "$PSScriptRoot\android\app\build\outputs\apk\debug\app-debug.apk")){
+    if(!(Test-Path "$PSScriptRoot\android\app\build\outputs\apk\drill\app-drill.apk")){
         Push-Location "$PSScriptRoot\android"
         try {
-            & .\gradlew.bat :app:assembleDebug
+            & .\gradlew.bat :app:assembleDrill
             if($LASTEXITCODE){throw "Build failed"}
         }finally{Pop-Location}
     }
